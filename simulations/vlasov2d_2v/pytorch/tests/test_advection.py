@@ -540,3 +540,168 @@ def test_vlasov_step_gather_free_matches_vlasov_step(grid_params, physics_mode):
     assert torch.allclose(f_static, f_ref, atol=1e-9, rtol=1e-9)
     assert torch.allclose(rho_static, rho_ref, atol=1e-9, rtol=1e-9)
     assert torch.allclose(phi_static, phi_ref, atol=1e-9, rtol=1e-9)
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+@pytest.mark.parametrize("shift_factor", [0.3, 1.0, 2.7, 4.2])
+def test_advect_x_block_roll_matches_static(grid_params, axis, shift_factor):
+    """
+    advect_x_block_roll (solver 2's TPU form: block_roll + static rolls)
+    applies the same operator as advect_x_static (its GPU form:
+    constant-index gather), reading the same values in the same
+    accumulation order, so the result is bitwise identical. Velocities are
+    sign-changing so several shift blocks occur.
+    """
+    grid = src.vlasov2D2V.Grid.create(**grid_params, device='cpu', dtype=torch.float64)
+    torch.manual_seed(0)
+    f = torch.rand(grid.Nx, grid.Ny, grid.Nvx, grid.Nvy, dtype=torch.float64)
+    dt = 0.1
+
+    dx = grid.dx if axis == 0 else grid.dy
+    v = grid.vx if axis == 0 else grid.vy
+    v_max = grid.Vx_max if axis == 0 else grid.Vy_max
+    velocities = v / v_max * (shift_factor * dx / dt)
+
+    blocks, W = src.vlasov2D2V.precompute_x_drift(velocities, dt, dx, torch.float64)
+    f_static = src.vlasov2D2V.advect_x_static(f, W, blocks, grid.stencil_offsets, axis)
+    f_roll = src.vlasov2D2V.advect_x_block_roll(f, W, blocks, grid.stencil_offsets, axis)
+    assert torch.equal(f_roll, f_static)
+
+
+def _landau_state(g):
+    """Landau-damping f(x, y, vx, vy) on the given grid, float64."""
+    import math
+    kx_mode = 2.0 * math.pi / g.Lx
+    ky_mode = 2.0 * math.pi / g.Ly
+    energy = 0.5 * (g.vx[:, None]**2 + g.vy[None, :]**2)
+    f0v = torch.exp(-energy) / (2.0 * math.pi)
+    f = (1.0 + 0.05 * torch.cos(kx_mode * g.x)[:, None, None, None]
+             * torch.cos(ky_mode * g.y)[None, :, None, None]) * f0v[None, None, :, :]
+    return f.to(torch.float64)
+
+
+@pytest.mark.parametrize("physics_mode", [False, True])
+def test_solver2_backend_forms_agree(grid_params, physics_mode):
+    """
+    Solver 2 (`vlasov_step_portable`) has two backend forms that differ
+    only in the X/Y drifts: the constant-index gather (GPU) and block_roll +
+    static rolls (TPU), both with the torch.fft Poisson solve. The drifts
+    are bitwise identical (test_advect_x_block_roll_matches_static), so one
+    step from a Landau-damping state must agree bitwise, with and without
+    the Poisson solve. torch.compile is bypassed so the comparison is
+    between the kernels themselves.
+    """
+    g = src.vlasov2D2V.Grid.create(**grid_params, device='cpu', dtype=torch.float64)
+    f = _landau_state(g)
+    dt = 0.05
+
+    def orig(fn):
+        return getattr(fn, "_torchdynamo_orig_callable", fn)
+
+    blocks_x, W_x = src.vlasov2D2V.precompute_x_drift(g.vx, dt / 2.0, g.dx, torch.float64)
+    blocks_y, W_y = src.vlasov2D2V.precompute_x_drift(g.vy, dt / 2.0, g.dy, torch.float64)
+    offsets = src.vlasov2D2V.static_stencil_offsets(g.stencil_offsets)
+    args = (f, dt, W_x, W_y, blocks_x, blocks_y, offsets,
+            g.kx, g.ky, g.inv_ksq, g.dvx, g.dvy, g.Nx, g.Ny, physics_mode, 1)
+
+    out_gpu = orig(src.vlasov2D2V.vlasov_step_gather_free_impl)(*args)
+    out_tpu = orig(src.vlasov2D2V.vlasov_step_block_roll_impl)(*args)
+    for a, b in zip(out_tpu, out_gpu):
+        assert torch.equal(a, b)
+
+
+def test_solver2_selects_block_roll_only_on_tpu():
+    """block_roll is solver 2's form on TPU (TorchTPU) only; every other
+    backend, torch_xla's 'xla' included, keeps the constant-index gather."""
+    from types import SimpleNamespace
+    assert src.vlasov2D2V.solver2_uses_block_roll(SimpleNamespace(type='tpu'))
+    for device_type in ('cpu', 'cuda', 'xpu', 'mps', 'xla'):
+        assert not src.vlasov2D2V.solver2_uses_block_roll(SimpleNamespace(type=device_type))
+
+
+def _step_args(g, f0, dt):
+    return (
+        f0, dt, g.x, g.y, g.vx, g.vy,
+        g.kx, g.ky, g.inv_ksq,
+        g.x_indices, g.y_indices, g.vx_indices, g.vy_indices, g.stencil_offsets,
+        g.dx, g.dy, g.dvx, g.dvy,
+        g.Nx, g.Ny, True,
+    )
+
+
+def _solver2(grid_params, out_dir, nbiter, dt):
+    return src.vlasov2D2V.Vlasov(
+        Nx=grid_params["Nx"], Ny=grid_params["Ny"], Nvx=grid_params["Nvx"], Nvy=grid_params["Nvy"],
+        Lx=grid_params["Lx"], Ly=grid_params["Ly"],
+        Vx_max=grid_params["Vx_max"], Vy_max=grid_params["Vy_max"],
+        nbiter=nbiter, diag_steps=10, dt=dt, out_dir=str(out_dir),
+        physics_mode=True, dtype="float64", solver=2)
+
+
+def _reference_steps(sol, nbiter):
+    """nbiter steps of the `vlasov_step_portable` drop-in from sol's initial state."""
+    state = sol.initialize()
+    f_ref = state.variables.fn
+    for _ in range(nbiter):
+        f_ref, rho_ref, phi_ref = src.vlasov2D2V.vlasov_step_portable(
+            f_ref, *_step_args(sol.grid, state.variables.f0, sol.dt))
+    return state, f_ref, rho_ref, phi_ref
+
+
+def test_vlasov_step_portable_takes_the_gather_form_off_tpu(grid_params, tmp_path):
+    """
+    Off TPU, solver 2 must take the constant-index-gather form: the
+    `vlasov_step_portable` wrapper agrees bitwise with the
+    `vlasov_step_gather_free` drop-in, the class wires and logs the gather
+    form, and a whole run through Vlasov reproduces the same steps.
+    """
+    g = src.vlasov2D2V.Grid.create(**grid_params, device='cpu', dtype=torch.float64)
+    f = _landau_state(g)
+    f0 = torch.zeros(g.Nvx, g.Nvy, dtype=torch.float64)
+    dt = 0.05
+    for a, b in zip(src.vlasov2D2V.vlasov_step_portable(f, *_step_args(g, f0, dt)),
+                    src.vlasov2D2V.vlasov_step_gather_free(f, *_step_args(g, f0, dt))):
+        assert torch.equal(a, b)
+
+    nbiter = 3
+    sol = _solver2(grid_params, tmp_path / "s2", nbiter, dt)
+    assert sol.solver_type == "vlasov_step_portable"
+    assert sol.solver2_block_roll is False
+    assert "constant-index gather (GPU form)" in sol.output_log
+
+    state, f_ref, rho_ref, phi_ref = _reference_steps(sol, nbiter)
+    out = sol.run(state)
+    assert torch.equal(out.variables.fn, f_ref)
+    assert torch.equal(out.field.rho, rho_ref)
+    assert torch.equal(out.field.phi, phi_ref)
+
+
+def test_vlasov_tpu_wiring_uses_block_roll(grid_params, tmp_path, monkeypatch):
+    """
+    The TPU wiring, exercised on CPU (TorchTPU is not installed here): with
+    the backend selection forced to TPU, `vlasov_step_portable` and the
+    Vlasov class both go through the compiled block_roll entry point, the
+    log names the TPU form, and the run is bitwise identical to the gather
+    form's.
+    """
+    dt, nbiter = 0.05, 3
+    ref = _solver2(grid_params, tmp_path / "gather", nbiter, dt)
+    out_ref = ref.run(ref.initialize())
+
+    monkeypatch.setattr(src.vlasov2D2V, "solver2_uses_block_roll", lambda device: True)
+    called = []
+    impl = src.vlasov2D2V.vlasov_step_block_roll_impl
+    monkeypatch.setattr(src.vlasov2D2V, "vlasov_step_block_roll_impl",
+                        lambda *a: called.append(1) or impl(*a))
+
+    sol = _solver2(grid_params, tmp_path / "block_roll", nbiter, dt)
+    assert sol.solver2_block_roll is True
+    assert "block_roll + static rolls (TPU form)" in sol.output_log
+
+    state, f_ref, rho_ref, phi_ref = _reference_steps(sol, nbiter)
+    assert len(called) == nbiter          # the drop-in took the TPU form
+    out = sol.run(state)
+    assert len(called) == 2 * nbiter      # and so did the class
+    for a, b in ((out.variables.fn, f_ref), (out.field.rho, rho_ref),
+                 (out.field.phi, phi_ref), (out.variables.fn, out_ref.variables.fn)):
+        assert torch.equal(a, b)

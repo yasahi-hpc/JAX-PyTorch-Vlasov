@@ -129,3 +129,20 @@ class TestBytesMap:
         element_size = 8  # float64
         expected = factor * size * element_size
         assert expected == factor * size * element_size
+
+
+@pytest.mark.parametrize("memory_steps", [0, 2])
+def test_run_stream_memory_statistics_with_memory_steps(tmp_path, monkeypatch, memory_steps):
+    """A device with memory counters and --memory_steps 0 (the nsys/ncu runs) must not
+    crash on the disabled memory pass (IndexError on H200, job 4471194)."""
+    monkeypatch.chdir(tmp_path)
+    stats = {'allocated': 1 << 20, 'reserved': 2 << 20,
+             'peak_allocated': 3 << 20, 'peak_reserved': 4 << 20}
+    monkeypatch.setattr(src.stream, "get_memory_stats", lambda d: dict(stats))
+    monkeypatch.setattr(src.stream, "reset_peak_memory", lambda d: None)
+    src.stream.run_stream(size=256, iterations=2, device_name="cpu",
+                          dtype_name="float32", memory_steps=memory_steps)
+    content = (tmp_path / "stream_float32.txt").read_text()
+    assert "Peak allocated" in content
+    assert ("Working set (memory pass) (Triad)" in content) == (memory_steps > 0)
+    assert ("Baseline (memory pass)" in content) == (memory_steps > 0)

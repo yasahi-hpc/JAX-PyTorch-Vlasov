@@ -62,3 +62,4 @@ def test_solve_poisson_properties(grid_instance, mode_number):
     E_analytical = (epsilon / k) * torch.sin(k * x)
 
     assert torch.allclose(E, E_analytical, atol=1e-5)
+

@@ -1,6 +1,7 @@
 import argparse
 import time
 import resource
+import statistics
 import jax
 import jax.numpy as jnp
 from functools import partial
@@ -41,6 +42,125 @@ def get_compiled_memory_analysis(jitted_fn, *args):
 
 def format_memory(num_bytes):
     return f"{num_bytes / 1024**2:.2f} MiB"
+
+
+def setup_memory_stats(array):
+    """allocator stats right after the first initialize() (array = its
+    distribution/field, waited on first), before any compiled run."""
+    array.block_until_ready()
+    return get_memory_stats()
+
+
+def peak_source_line(setup_stats, end_stats) -> str:
+    """'Peak source' log line.
+
+    JAX cannot reset peak_bytes_in_use, so 'Device peak memory' is a
+    process-lifetime peak. 'run' = the peak rose after the setup sample, i.e. it
+    was set by a run of the timed program (the warm-up is the same program on
+    equal-sized inputs as every timed repeat, so a timed repeat that only ties
+    with it still has this peak); 'setup' = nothing after the setup exceeded it,
+    so the logged peak is NOT the run's. Empty without allocator stats (CPU).
+    The line name deliberately matches neither 'Device peak memory' nor
+    'Peak memory' (parser regexes)."""
+    if not setup_stats or not end_stats:
+        return ""
+    s, e = setup_stats.get('peak_bytes_in_use'), end_stats.get('peak_bytes_in_use')
+    if s is None or e is None:
+        return ""
+    src = "run" if e > s else "setup"
+    return (f"Peak source                    : {src} (setup peak {format_memory(s)}, "
+            f"process peak {format_memory(e)})\n")
+
+
+def reserved_memory_lines(stats) -> str:
+    """'Device reserved memory' / 'Device peak reserved memory' log lines. On TPU a jitted program's
+    temporaries are not in bytes_in_use / peak_bytes_in_use: the runtime keeps
+    them in bytes_reserved, sized by the largest loaded program's temp and
+    never released. Empty when the backend reports no such keys."""
+    if not stats or 'bytes_reserved' not in stats:
+        return ""
+    out = f"Device reserved memory         : {format_memory(stats['bytes_reserved'])}\n"
+    if 'peak_bytes_reserved' in stats:
+        out += f"Device peak reserved memory    : {format_memory(stats['peak_bytes_reserved'])}\n"
+    return out
+
+# Peak memory bandwidth in GB/s (1 GB = 1e9 B), keyed by a fragment of the
+# device label; the values of .claude/skills/performance-portability/peaks.json
+# (one MI250X GCD, one PVC stack). JAX names a TPU v5e 'TPU v5 lite'.
+PEAK_BANDWIDTH_GBS = {
+    "H200": 4000.0,
+    "MI250X": 1600.0,
+    "Max 1550": 1638.4,
+    "TPU v5": 859.0,
+}
+
+def get_device_label(device=None) -> str:
+    """'<device_kind> (<platform>:<id>)', e.g. 'TPU v5 lite (tpu:0)'."""
+    if device is None:
+        device = jax.local_devices()[0]
+    return f"{device.device_kind} ({device.platform}:{device.id})"
+
+def backend_info(device=None) -> str:
+    """Log line with the jax/jaxlib versions and the PJRT platform version: the
+    JAX version alone does not identify the TPU/GPU runtime."""
+    if device is None:
+        device = jax.local_devices()[0]
+    try:
+        import jaxlib
+        jaxlib_version = jaxlib.__version__
+    except Exception:
+        jaxlib_version = "unknown"
+    try:
+        platform_version = " ".join(str(device.client.platform_version).split())
+    except Exception:
+        platform_version = "unknown"
+    return (f"Backend: JAX {jax.__version__}, jaxlib {jaxlib_version}, "
+            f"{device.platform} ({platform_version})\n")
+
+def peak_bandwidth_gbs(device_label: str):
+    for key, peak in PEAK_BANDWIDTH_GBS.items():
+        if key in device_label:
+            return peak
+    return None
+
+def plausibility_report(name: str, bandwidth_gbs: float, device_label: str) -> str:
+    """One log line comparing a modelled bandwidth with the device peak. Above
+    the peak the timed region cannot have waited for the device (e.g. a missing
+    block_until_ready, or an operation the compiler elided), so the result is
+    marked INVALID."""
+    peak = peak_bandwidth_gbs(device_label)
+    if peak is None:
+        return f"Plausibility ({name}): {bandwidth_gbs:.2f} GB/s, no peak known for this device\n"
+    ratio = bandwidth_gbs / peak
+    status = "OK" if ratio <= 1.0 else "INVALID (above the device peak)"
+    return (f"Plausibility ({name}): {bandwidth_gbs:.2f} GB/s = {100.0 * ratio:.1f}% "
+            f"of the {peak:.1f} GB/s peak -> {status}\n")
+
+def timing_report(times, nbiter: int) -> str:
+    """Best/median wall time over the repeats, each bracketed by
+    block_until_ready(). JAX has no device timing events, so unlike the PyTorch
+    drivers the wall time is not cross-checked ('Device event time: n/a'); the
+    plausibility line guards against a timed region that did not wait."""
+    best = min(times)
+    median = statistics.median(times)
+    return (f"Timing: best={best:.6f} s, median={median:.6f} s over {len(times)} repeats "
+            f"of {nbiter} steps ({1e3 * best / nbiter:.4f} ms/step)\n"
+            "Device event time: n/a\n")
+
+def correctness_report(f_initial, f_final) -> str:
+    """Gate against runs that did not execute: the final distribution must be
+    finite and differ from the (deterministic) initial one. The relative mass
+    change and the L2 norm are logged so platforms can be compared."""
+    finite = bool(jnp.isfinite(f_final).all())
+    change = float(jnp.abs(f_final - f_initial).max())
+    mass0 = float(f_initial.sum())
+    mass1 = float(f_final.sum())
+    rel_mass = abs(mass1 - mass0) / abs(mass0)
+    l2 = float(jnp.linalg.norm(f_final.reshape(-1)))
+    status = "OK" if finite and change > 0.0 else "FAILED"
+    return (f"Correctness: {status} (finite={finite}, max|f-f0|={change:.3e}, "
+            f"relative mass change={rel_mass:.3e}, L2 norm of f={l2:.9e})\n")
+# --- 1. DATA STRUCTURES (PYTREES) ---
 
 @jax.tree_util.register_pytree_node_class
 @dataclass(frozen=True)
@@ -271,6 +391,8 @@ class SimulationState:
     ) -> "SimulationState":
         return cls(*children)
 
+# --- 2. NUMERICAL KERNELS (Pure Functions) ---
+
 def lagrange5_interp_sum(
     alpha: jnp.ndarray,
     f_vals: jnp.ndarray
@@ -373,16 +495,35 @@ def advect_1d_vectorized(
         Advected distribution. Shape: [batch_size, n_points]
     """
     batch_size, n_points = f_batch.shape
-    grid_indices = jnp.arange(n_points, dtype=f_batch.dtype)
+    grid_indices = jnp.arange(n_points, dtype=jnp.int32)
 
-    # displacement in index units
+    # Displacement in index units, split into a whole-cell shift and a
+    # fraction. The departure point of grid point i is
+    #     x_dep = i - displacement = (i - shift) - frac,   frac in [0, 1)
+    # so its left stencil node and fractional coordinate are
+    #     idx_left = i - shift - 1,   alpha = 1 - frac  in (0, 1].
+    # Deriving both from `frac` (rather than from floor(i - displacement))
+    # keeps the grid index out of every floating-point expression, which
+    # matters twice over:
+    #   * accuracy -- floor(i - displacement) spends its mantissa on i, so
+    #     alpha loses precision as the grid grows (in float32 there is
+    #     almost nothing left of it at i ~ 1e4), whereas frac keeps full
+    #     precision at any resolution;
+    #   * consistency -- XLA re-evaluates the departure-point expression
+    #     once per consumer and may contract one copy into an FMA. When the
+    #     departure point falls on a float tie (displacement within an ulp
+    #     of a whole number of cells) the two copies then straddle an
+    #     integer, and floor() and the fractional part disagree by one
+    #     cell: the gather reads a stencil shifted against the weights it
+    #     is combined with, an O(1) error. Splitting the displacement makes
+    #     the pair consistent by construction, and matches how
+    #     advect_1d_matrix_diag and the gather-free kernels index.
     v_eff = velocities[:, None] if velocities.ndim == 1 else velocities
     displacement_idx = (v_eff * dt) / dx
-    depart_idx = grid_indices[None, :] - displacement_idx
+    shift = jnp.floor(displacement_idx)
+    alpha = 1.0 - (displacement_idx - shift)
 
-    idx_left = jnp.floor(depart_idx)
-    alpha = depart_idx - idx_left
-    idx_left = idx_left.astype(jnp.int32)
+    idx_left = grid_indices[None, :] - shift.astype(jnp.int32) - 1
 
     stencil_indices = idx_left[:, :, None] + stencil_offsets[None, None, :]
 
@@ -1050,13 +1191,13 @@ def vlasov_step(
     """
     f, _, _ = carry
 
-    # Advect along X, Y (dt/2)
+    # 1. Drift X, Y (dt/2)
     # vx varies along axis 2 -> shape [1, Nvx, 1] broadcasts to batch (Ny, Nvx, Nvy)
     f = advect_1d(f, g.vx[None, :, None], 0, dt/2.0, g.dx, g.stencil_offsets, periodic=True)
     # vy varies along axis 3 -> shape [1, 1, Nvy] broadcasts to batch (Nx, Nvx, Nvy)
     f = advect_1d(f, g.vy[None, None, :], 1, dt/2.0, g.dy, g.stencil_offsets, periodic=True)
 
-    # Solve Poisson's equation to get Ex, Ey, rho, phi
+    # 2. Kick Vx, Vy (dt)
     if physics_mode:
         Ex, Ey, rho, phi = solve_poisson(f, g.kx, g.ky, g.inv_ksq, g.dvx, g.dvy)
     else:
@@ -1065,13 +1206,12 @@ def vlasov_step(
         rho = jnp.zeros((g.Nx, g.Ny), dtype=f.dtype)
         phi = jnp.zeros((g.Nx, g.Ny), dtype=f.dtype)
 
-    # Advect along Vx, Vy (dt)
     # Ex[Nx,Ny] -> shape [Nx, Ny, 1] broadcasts to batch (Nx, Ny, Nvy)
     f = advect_1d(f, Ex[:, :, None], 2, dt, g.dvx, g.stencil_offsets, periodic=False)
     # Ey[Nx,Ny] -> shape [Nx, Ny, 1] broadcasts to batch (Nx, Ny, Nvx)
     f = advect_1d(f, Ey[:, :, None], 3, dt, g.dvy, g.stencil_offsets, periodic=False)
 
-    # Advect along X, Y (dt/2)
+    # 3. Drift X, Y (dt/2)
     f = advect_1d(f, g.vy[None, None, :], 1, dt/2.0, g.dy, g.stencil_offsets, periodic=True)
     f = advect_1d(f, g.vx[None, :, None], 0, dt/2.0, g.dx, g.stencil_offsets, periodic=True)
 
@@ -1106,13 +1246,13 @@ def vlasov_step_matrix_diag(
     """
     f, _, _ = carry
 
-    # Advect along X, Y (dt/2)
+    # 1. Drift X, Y (dt/2)
     # vx varies along axis 2 -> shape [1, Nvx, 1] broadcasts to batch (Ny, Nvx, Nvy)
     f = advect_1d_matrix_diag(f, g.vx[None, :, None], 0, dt/2.0, g.dx, g.stencil_offsets, periodic=True)
     # vy varies along axis 3 -> shape [1, 1, Nvy] broadcasts to batch (Nx, Nvx, Nvy)
     f = advect_1d_matrix_diag(f, g.vy[None, None, :], 1, dt/2.0, g.dy, g.stencil_offsets, periodic=True)
 
-    # Solve Poisson's equation to get Ex, Ey, rho, phi
+    # 2. Kick Vx, Vy (dt)
     if physics_mode:
         Ex, Ey, rho, phi = solve_poisson(f, g.kx, g.ky, g.inv_ksq, g.dvx, g.dvy)
     else:
@@ -1121,13 +1261,12 @@ def vlasov_step_matrix_diag(
         rho = jnp.zeros((g.Nx, g.Ny), dtype=f.dtype)
         phi = jnp.zeros((g.Nx, g.Ny), dtype=f.dtype)
 
-    # Advect along Vx, Vy (dt)
     # Ex[Nx,Ny] -> shape [Nx, Ny, 1] broadcasts to batch (Nx, Ny, Nvy)
     f = advect_1d_matrix_diag(f, Ex[:, :, None], 2, dt, g.dvx, g.stencil_offsets, periodic=False)
     # Ey[Nx,Ny] -> shape [Nx, Ny, 1] broadcasts to batch (Nx, Ny, Nvx)
     f = advect_1d_matrix_diag(f, Ey[:, :, None], 3, dt, g.dvy, g.stencil_offsets, periodic=False)
 
-    # Advect along X, Y (dt/2)
+    # 3. Drift X, Y (dt/2)
     f = advect_1d_matrix_diag(f, g.vy[None, None, :], 1, dt/2.0, g.dy, g.stencil_offsets, periodic=True)
     f = advect_1d_matrix_diag(f, g.vx[None, :, None], 0, dt/2.0, g.dx, g.stencil_offsets, periodic=True)
 
@@ -1179,11 +1318,11 @@ def vlasov_step_gather_free(
     blocks_x, W_x = precompute_x_drift(g.vx, dt/2.0, g.dx, g.x.dtype)
     blocks_y, W_y = precompute_x_drift(g.vy, dt/2.0, g.dy, g.x.dtype)
 
-    # Advect along X, Y (dt/2)
+    # 1. Drift X, Y (dt/2)
     f = advect_x_static(f, W_x, blocks_x, g.stencil_offsets, axis=0)
     f = advect_x_static(f, W_y, blocks_y, g.stencil_offsets, axis=1)
 
-    # Solve Poisson's equation to get Ex, Ey, rho, phi
+    # 2. Kick Vx, Vy (dt)
     if physics_mode:
         Ex, Ey, rho, phi = solve_poisson(f, g.kx, g.ky, g.inv_ksq, g.dvx, g.dvy)
     else:
@@ -1192,15 +1331,16 @@ def vlasov_step_gather_free(
         rho = jnp.zeros((g.Nx, g.Ny), dtype=f.dtype)
         phi = jnp.zeros((g.Nx, g.Ny), dtype=f.dtype)
 
-    # Advect along Vx, Vy (dt)
     f = advect_v_static(f, Ex, dt, g.dvx, S, g.stencil_offsets, axis=2)
     f = advect_v_static(f, Ey, dt, g.dvy, S, g.stencil_offsets, axis=3)
 
-    # Advect along X, Y (dt/2)
+    # 3. Drift X, Y (dt/2)
     f = advect_x_static(f, W_y, blocks_y, g.stencil_offsets, axis=1)
     f = advect_x_static(f, W_x, blocks_x, g.stencil_offsets, axis=0)
 
     return (f, rho, phi)
+
+# --- 3. VLASOV CLASS (Orchestrator) ---
 
 class Vlasov:
     dt: float = 0.05
@@ -1297,7 +1437,7 @@ class Vlasov:
         if self.num_steps == 0:
             self._append_log(f"Running simulation without diagnostics (num_steps=0). Steps: {length}")
 
-        # Define JIT-compiled Chunk Runner
+        # 2. Define JIT-compiled Chunk Runner
         # This compiles a loop that runs 'diag_steps' iterations entirely on GPU/TPU
         # and returns ONLY the final state, discarding intermediate history.
         g = self.grid
@@ -1473,6 +1613,8 @@ class Vlasov:
         filename = outdir / f"field_{state.step:06d}.nc"
         ds.to_netcdf(filename)
 
+# --- 4. MAIN EXECUTION ---
+
 def run_vlp2d2v(
     nx: int,
     ny: int,
@@ -1490,6 +1632,7 @@ def run_vlp2d2v(
     epsilon: float,
     solver_type: int,
     dtype: str,
+    nrepeats: int = 1,
 ):
     if dtype == 'float64':
         # Enable 64-bit floating point support in JAX
@@ -1510,6 +1653,8 @@ def run_vlp2d2v(
 
     # Create Initial State
     initial_state = solver.initialize()
+    # setup peak, before any compiled run (see peak_source_line)
+    mem_setup = setup_memory_stats(initial_state.variables.fn)
 
     # -- Jaxpr and stablehlo analysis ----------------------------------------------------
     g = solver.grid
@@ -1574,10 +1719,17 @@ def run_vlp2d2v(
 
     # Warm-up JIT compilation
     solver._append_log("Warming up JIT compilation...")
-    _ = solver.run(initial_state)
+    # the warm-up output is not kept alive (it was held as `_` during the
+    # timed runs and raised the lifetime peak by one distribution)
+    warmup_state = solver.run(initial_state)
+    warmup_state.variables.fn.block_until_ready()
+    del warmup_state
     solver._append_log("JIT compilation done. Starting timed run...")
 
     # Create Initial State
+    # neither the first state nor the IR-dump references to its arrays stay
+    # alive while the replacement is built and run
+    del initial_state, f0, rho0, phi0, carry0
     initial_state = solver.initialize()
 
     # Wait for warm-up completion; async dispatch would otherwise let us
@@ -1590,20 +1742,46 @@ def run_vlp2d2v(
     # Static (compiler-reported) memory requirements of one chunk
     mem_analysis = get_compiled_memory_analysis(solver._run_chunk, initial_state)
 
-    # Run
-    start = time.time()
-    state_final = solver.run(initial_state)
-    seconds = time.time() - start
-
-    solver._append_log(f"Elapsed time: {seconds} [s]")
+    # Run: nrepeats timed full runs, each from a fresh initial state. The
+    # step count is baked into the jitted program, so the warm-up above is a
+    # full run as well (there is no shorter warm-up for JAX).
+    times = []
+    for repeat in range(nrepeats):
+        # neither the previous repeat's output nor its input stays alive
+        # while the next input is built and run
+        state_final = None
+        if repeat > 0:
+            initial_state = None
+            initial_state = solver.initialize()
+        initial_state.variables.fn.block_until_ready()
+        start = time.perf_counter()
+        state_final = solver.run(initial_state)
+        state_final.variables.fn.block_until_ready()
+        times.append(time.perf_counter() - start)
+    elapsed = min(times)
 
     mem_after = get_memory_stats()
+
+    solver._append_log(f"Elapsed time: {elapsed:.6f} [s]")
+    solver._append_log(timing_report(times, nbiter).rstrip("\n"))
+    solver._append_log(backend_info().rstrip("\n"))
+    solver._append_log(f"Device: {get_device_label()}")
+    elem_size = np.dtype(solver.dtype).itemsize
+    # Modelled traffic: 13 accesses of the 4D distribution per step
+    bandwidth = nbiter * nx * ny * nvx * nvy * 13 * elem_size / elapsed / 1e9
+    solver._append_log(plausibility_report("modelled", bandwidth, get_device_label()).rstrip("\n"))
+    f_initial = solver.initialize().variables.fn
+    solver._append_log(correctness_report(f_initial, state_final.variables.fn).rstrip("\n"))
 
     solver._append_log("\nMemory statistics")
     if mem_before is not None and mem_after is not None:
         solver._append_log(f"Device memory before main loop : {format_memory(mem_before['bytes_in_use'])}")
         solver._append_log(f"Device memory after main loop  : {format_memory(mem_after['bytes_in_use'])}")
         solver._append_log(f"Device peak memory             : {format_memory(mem_after['peak_bytes_in_use'])}")
+        if reserved_memory_lines(mem_after):
+            solver._append_log(reserved_memory_lines(mem_after).rstrip("\n"))
+        if peak_source_line(mem_setup, mem_after):
+            solver._append_log(peak_source_line(mem_setup, mem_after).rstrip("\n"))
         if 'bytes_limit' in mem_after:
             solver._append_log(f"Device memory limit            : {format_memory(mem_after['bytes_limit'])}")
     else:
@@ -1657,6 +1835,8 @@ if __name__ == "__main__":
                         help="Solver type: 0=vlasov_step, 1=vlasov_matrix_diag, 2=vlasov_gather_free")
     parser.add_argument('-dtype', nargs='?', type=str, default='float32',
                         help="Data type for the simulation (float32 or float64)")
+    parser.add_argument('-nrepeats', nargs='?', type=int, default=1,
+                        help="Number of timed full runs (Elapsed time = best)")
     args = parser.parse_args()
 
     run_vlp2d2v(
@@ -1675,5 +1855,6 @@ if __name__ == "__main__":
         physics_mode=args.physics_mode,
         epsilon=args.epsilon,
         solver_type=args.solver,
-        dtype=args.dtype
+        dtype=args.dtype,
+        nrepeats=args.nrepeats,
     )

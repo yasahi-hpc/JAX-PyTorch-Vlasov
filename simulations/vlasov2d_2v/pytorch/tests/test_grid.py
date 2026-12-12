@@ -117,6 +117,12 @@ def test_grid_vy_values(grid_instance, grid_params):
     expected_vy = torch.linspace(-Vy_max, Vy_max, Nvy)
     assert torch.allclose(grid_instance.vy, expected_vy)
 
+def test_grid_kx_values(grid_instance, grid_params):
+    """kx must follow the FFT ordering [0, 1, ..., -N/2, ..., -1] * 2*pi/L."""
+    n = grid_params["Nx"]
+    ref = 2 * np.pi * np.fft.fftfreq(n, d=grid_params["Lx"] / n)
+    np.testing.assert_allclose(grid_instance.kx.cpu().numpy().ravel(), ref, rtol=1e-6)
+
 def test_grid_inv_ksq_zero_mode(grid_instance):
     """Test that inv_ksq has 0 at k=0 mode to avoid division by zero."""
     assert grid_instance.inv_ksq[0, 0] == 0.0

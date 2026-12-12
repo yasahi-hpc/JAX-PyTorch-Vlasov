@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Tuple
 import xarray as xr
 import numpy as np
+import statistics
 import jax
 import jax.numpy as jnp
 
@@ -41,6 +42,109 @@ def get_compiled_memory_analysis(jitted_fn, *args):
 
 def format_memory(num_bytes):
     return f"{num_bytes / 1024**2:.2f} MiB"
+
+
+def setup_memory_stats(array):
+    """J2c: allocator stats right after the first initialize() (array = its
+    distribution/field, waited on first), before any compiled run."""
+    array.block_until_ready()
+    return get_memory_stats()
+
+
+def peak_source_line(setup_stats, end_stats) -> str:
+    """'Peak source' log line (J2c, investigation/torch-tpu-testing.md §14.2).
+
+    JAX cannot reset peak_bytes_in_use, so 'Device peak memory' is a
+    process-lifetime peak. 'run' = the peak rose after the setup sample, i.e. it
+    was set by a run of the timed program (the warm-up is the same program on
+    equal-sized inputs as every timed repeat, so a timed repeat that only ties
+    with it still has this peak); 'setup' = nothing after the setup exceeded it,
+    so the logged peak is NOT the run's. Empty without allocator stats (CPU).
+    The line name deliberately matches neither 'Device peak memory' nor
+    'Peak memory' (parser regexes)."""
+    if not setup_stats or not end_stats:
+        return ""
+    s, e = setup_stats.get('peak_bytes_in_use'), end_stats.get('peak_bytes_in_use')
+    if s is None or e is None:
+        return ""
+    src = "run" if e > s else "setup"
+    return (f"Peak source                    : {src} (setup peak {format_memory(s)}, "
+            f"process peak {format_memory(e)})\n")
+
+
+def reserved_memory_lines(stats) -> str:
+    """'Device reserved memory' / 'Device peak reserved memory'. On TPU a jitted
+    program's temporaries are not in bytes_in_use / peak_bytes_in_use: the runtime
+    keeps them in bytes_reserved, sized by the largest loaded program's temp and
+    never released. Empty when the backend reports no such keys."""
+    if not stats or 'bytes_reserved' not in stats:
+        return ""
+    out = f"Device reserved memory         : {format_memory(stats['bytes_reserved'])}\n"
+    if 'peak_bytes_reserved' in stats:
+        out += f"Device peak reserved memory    : {format_memory(stats['peak_bytes_reserved'])}\n"
+    return out
+
+# Peak memory bandwidth in GB/s (1 GB = 1e9 B), keyed by a fragment of the
+# device label. JAX names a TPU v5e 'TPU v5 lite'.
+PEAK_BANDWIDTH_GBS = {
+    "H200": 4000.0,
+    "MI250X": 1600.0,
+    "Max 1550": 1638.4,
+    "TPU v5": 859.0,
+}
+
+def get_device_label(device=None) -> str:
+    """'<device_kind> (<platform>:<id>)', e.g. 'TPU v5 lite (tpu:0)'."""
+    if device is None:
+        device = jax.local_devices()[0]
+    return f"{device.device_kind} ({device.platform}:{device.id})"
+
+def backend_info(device=None) -> str:
+    """Log line with the jax/jaxlib versions and the PJRT platform version: the
+    JAX version alone does not identify the TPU/GPU runtime."""
+    if device is None:
+        device = jax.local_devices()[0]
+    try:
+        import jaxlib
+        jaxlib_version = jaxlib.__version__
+    except Exception:
+        jaxlib_version = "unknown"
+    try:
+        platform_version = " ".join(str(device.client.platform_version).split())
+    except Exception:
+        platform_version = "unknown"
+    return (f"Backend: JAX {jax.__version__}, jaxlib {jaxlib_version}, "
+            f"{device.platform} ({platform_version})\n")
+
+def peak_bandwidth_gbs(device_label: str):
+    for key, peak in PEAK_BANDWIDTH_GBS.items():
+        if key in device_label:
+            return peak
+    return None
+
+def plausibility_report(name: str, bandwidth_gbs: float, device_label: str) -> str:
+    """One log line comparing a modelled bandwidth with the device peak. Above
+    the peak the timed region cannot have waited for the device (e.g. a missing
+    block_until_ready, or an operation the compiler elided), so the result is
+    marked INVALID."""
+    peak = peak_bandwidth_gbs(device_label)
+    if peak is None:
+        return f"Plausibility ({name}): {bandwidth_gbs:.2f} GB/s, no peak known for this device\n"
+    ratio = bandwidth_gbs / peak
+    status = "OK" if ratio <= 1.0 else "INVALID (above the device peak)"
+    return (f"Plausibility ({name}): {bandwidth_gbs:.2f} GB/s = {100.0 * ratio:.1f}% "
+            f"of the {peak:.1f} GB/s peak -> {status}\n")
+
+def timing_report(times, nbiter: int) -> str:
+    """Best/median wall time over the repeats, each bracketed by
+    block_until_ready(). JAX has no device timing events, so unlike the PyTorch
+    drivers the wall time is not cross-checked ('Device event time: n/a'); the
+    plausibility line guards against a timed region that did not wait."""
+    best = min(times)
+    median = statistics.median(times)
+    return (f"Timing: best={best:.6f} s, median={median:.6f} s over {len(times)} repeats "
+            f"of {nbiter} steps ({1e3 * best / nbiter:.4f} ms/step)\n"
+            "Device event time: n/a\n")
 
 @jax.tree_util.register_pytree_node_class
 @dataclass(frozen=True)
@@ -287,6 +391,19 @@ class Heat:
 
         self._run_chunk = run_chunk
 
+    def _separable_cos(self, kx, ky, kz) -> jnp.ndarray:
+        """cos(kx x) cos(ky y) cos(kz z) on the grid, broadcast from the 1-D axes.
+
+        Bit-identical to the dense jnp.meshgrid form (same cos arguments, same
+        multiply order), but without its three full-size coordinate arrays and
+        cosine temporaries: the eager setup peak drops from 6-8 fields to about
+        one.
+        """
+        g = self.grid
+        return (jnp.cos(kx * g.x)[:, None, None]
+                * jnp.cos(ky * g.y)[None, :, None]
+                * jnp.cos(kz * g.z)[None, None, :])
+
     def initialize(self) -> SimulationState:
         """
         Creates the initial simulation state
@@ -295,9 +412,8 @@ class Heat:
         g = self.grid
 
         # Initial condition
-        x, y, z = jnp.meshgrid(g.x, g.y, g.z, indexing='ij')
         kx, ky, kz = self.k, self.k, self.k
-        u = jnp.cos(kx * x) * jnp.cos(ky * y) * jnp.cos(kz * z)
+        u = self._separable_cos(kx, ky, kz)
 
         state = SimulationState(
             grid=g,
@@ -315,9 +431,7 @@ class Heat:
         ksq = kx**2 + ky**2 + kz**2
 
         # Initial condition
-        g = self.grid
-        x, y, z = jnp.meshgrid(g.x, g.y, g.z, indexing='ij')
-        u = jnp.cos(kx * x) * jnp.cos(ky * y) * jnp.cos(kz * z)
+        u = self._separable_cos(kx, ky, kz)
 
         # Analytical solution at time t
         time = self.nbiter * self.dt
@@ -379,6 +493,8 @@ def run_heat3d(
 
     # Create initial state
     initial_state = solver.initialize()
+    # J2c: setup peak, before any compiled run (see peak_source_line)
+    mem_setup = setup_memory_stats(initial_state.variables.u)
 
     # ── Jaxpr and stablehlo analysis ──────────────────────────────────────────────
     # 1) Single stencil step → stencil.txt
@@ -438,9 +554,14 @@ def run_heat3d(
 
     # Warm-up JIT compilation
     output += "Warming up JIT compilation...\n"
-    _ = solver.run(initial_state)
+    # J2b: the warm-up output is not kept alive (it was held as `_` during the
+    # timed runs and raised the lifetime peak by one field)
+    warmup_state = solver.run(initial_state)
+    warmup_state.variables.u.block_until_ready()
+    del warmup_state
     output += "JIT compilation done. Starting timed run...\n"
 
+    del initial_state       # J2b: not alive while its replacement is built
     initial_state = solver.initialize()
 
     # Wait for warm-up completion; async dispatch would otherwise let us
@@ -453,14 +574,20 @@ def run_heat3d(
     # Static (compiler-reported) memory requirements of one chunk
     mem_analysis = get_compiled_memory_analysis(solver._run_chunk, initial_state)
 
-    # Run
+    # Timed runs, each bracketed by block_until_ready() (solver.run blocks too).
+    # The warm-up above ran the same program (a full nbiter-step run): fori_loop
+    # bakes the step count into the compiled program, so a shorter warm-up would
+    # compile a different one and leave the compilation inside the timed region.
     times = []
-    for _ in range(nrepeats):
-        start = time.time()
+    for repeat in range(nrepeats):
+        # J2b: drop the previous repeat's output before the next run (it was
+        # rebound only after run() returned, i.e. alive during the next run)
+        final_state = None
+        initial_state.variables.u.block_until_ready()
+        start = time.perf_counter()
         final_state = solver.run(initial_state)
         final_state.variables.u.block_until_ready()
-        elapsed = time.time() - start
-        times.append(elapsed)
+        times.append(time.perf_counter() - start)
 
     best = min(times)
     avg = sum(times) / len(times)
@@ -493,13 +620,31 @@ def run_heat3d(
     # Report
     t_final = final_state.t
     output += f"\nJax version: {jax.__version__}\n"
+    output += backend_info(solver.device)
     output += f"Device: {solver.device.device_kind}\n"
     output += f"Grid: {n} x {n} x {n} (N={points:,} points), dtype={dtype}\n"
+    output += (
+        f"Configuration: lx={lx:.6g}, dt={solver.dt:.6g}, kappa={solver.kappa:.6g}, "
+        f"nbiter={nbiter}, coeff=kappa*dt/dx^2={coeff:.6g}\n"
+    )
+    if coeff > 1.0 / 6.0:
+        output += "WARNING: coeff > 1/6, the explicit scheme is unstable and the solution diverges\n"
     output += f"Times (s): best={best:.6f}, avg={avg:.6f} over {nrepeats} runs\n"
     output += f"Estimated bandwidth (GB/s): best={gbps_best:.2f}, avg={gbps_avg:.2f}\n"
+    output += timing_report(times, nbiter)
+    output += plausibility_report("best", gbps_best, get_device_label(solver.device))
     output += (
         f"Errors vs analytical PDE at t={t_final:.6e}: "
         f"L2rel={float(err_l2):.3e}, Linf={float(err_linf):.3e}\n"
+    )
+    # Correctness gate against divergence: the error must stay finite and
+    # below the solution itself. The explicit scheme is unstable for
+    # coeff = kappa*dt/dx^2 > 1/6, which is flagged as the likely cause.
+    correct = bool(jnp.isfinite(err_l2)) and float(err_l2) < 1.0
+    stability = "stable" if coeff <= 1.0 / 6.0 else "UNSTABLE, coeff > 1/6"
+    output += (
+        f"Correctness: {'OK' if correct else 'FAILED'} "
+        f"(finite and L2rel < 1; coeff={coeff:.4f}, {stability})\n"
     )
     output += "\nMemory statistics\n"
     if mem_before is not None and mem_after is not None:
@@ -515,6 +660,8 @@ def run_heat3d(
             f"Device peak memory             : "
             f"{format_memory(mem_after['peak_bytes_in_use'])}\n"
         )
+        output += reserved_memory_lines(mem_after)
+        output += peak_source_line(mem_setup, mem_after)
         if 'bytes_limit' in mem_after:
             output += (
                 f"Device memory limit            : "
