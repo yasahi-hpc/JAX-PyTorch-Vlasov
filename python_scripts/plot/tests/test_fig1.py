@@ -1,7 +1,7 @@
 """Tests for fig1.py (heat3d JAX solver variants, H200 vs TPU v5e, fp32).
 
 The figure is always built from the SHAs published under ``artifact/``
-(``fig_common.DEFAULT_SHAS``): H200 d875542, TPU v5e 7e1e001.
+(``fig_common.DEFAULT_SHAS``): H200 dfbb4ff, TPU v5e 89d0c4a.
 
 Also holds the check that no module in ``src`` hardcodes an absolute path;
 every root is derived from the location of the source file itself.

@@ -1,7 +1,7 @@
 """Tests for fig3.py (cross-architecture vlp1d_1v bandwidth, JAX/Kokkos/PyTorch).
 
 All runs use the SHAs published under ``artifact/`` (``fig_common.DEFAULT_SHAS``):
-H200 d875542, MI250X d1904d7, PVC a625f79, TPU v5e 7e1e001.
+H200 dfbb4ff, MI250X c6c65ff, PVC a625f79, TPU v5e 89d0c4a.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def artifact_data():
 @pytest.mark.parametrize("path", artifact_dirs(BENCH, BACKENDS),
                          ids=lambda p: f"{p.parent.parent.name}/{p.parent.name}/{p.name}")
 def test_artifact_directory_exists(path):
-    # The TPU batch is JAX-only, so only its jax directory is required.
+    # There is no Kokkos TPU backend, so the TPU kokkos directory may be absent.
     if path.parent.name != "jax" and not path.is_dir():
         pytest.skip(f"no {path.parent.name} batch for this architecture")
     assert path.is_dir(), f"missing artifact directory {path}"
@@ -43,6 +43,17 @@ def test_collect_reads_artifact_data():
         assert any(k.startswith(f"{arch}|") for k in data["jax"]), \
             f"no JAX data for {arch}"
     assert all(d["bw"] > 0 and d["glups"] > 0 for d in data["jax"].values())
+
+
+def test_pytorch_runs_on_every_architecture():
+    """PyTorch now has a TPU batch: every architecture, TPU included, must have
+    PyTorch cells. The TPU logs are tagged ``TPU`` by PyTorch and ``TPUv5`` by
+    JAX, so this also guards the parser's per-backend filename-tag fallback."""
+    data = artifact_data()
+    for arch in fig_common.ARCH_ORDER:
+        assert any(k.startswith(f"{arch}|") for k in data["pytorch"]), \
+            f"no PyTorch data for {arch}"
+    assert all(d["bw"] > 0 for d in data["pytorch"].values())
 
 
 def test_backend_coverage():

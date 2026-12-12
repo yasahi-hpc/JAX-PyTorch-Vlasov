@@ -12,10 +12,10 @@ The artifact tree is laid out as
 
 with one SHA7 per architecture.  The current artifacts are
 
-    H200    d875542
-    MI250X  d1904d7
-    PVC     a625f79
-    TPU v5e 7e1e001
+    H200    dfbb4ff
+    MI250X  c6c65ff
+    PVC     a625f79   (no newer PVC batch exists)
+    TPU v5e 89d0c4a   (JAX 0.11.2 and PyTorch on TorchTPU 0.2.0; no Kokkos TPU backend)
 
 which are the defaults; every figure script also accepts ``--h200-sha``,
 ``--mi250x-sha``, ``--pvc-sha`` and ``--tpu-sha`` to plot a different batch.
@@ -35,13 +35,18 @@ IMG_DIR = PLOT_DIR / "imgs"
 
 # Architecture -> SHA7 of the artifact batch currently published for it.
 DEFAULT_SHAS = {
-    "H200":   "d875542",
-    "MI250X": "d1904d7",
+    "H200":   "dfbb4ff",
+    "MI250X": "c6c65ff",
     "PVC":    "a625f79",
-    "TPU":    "7e1e001",
+    "TPU":    "89d0c4a",
 }
-# Architecture -> tag used inside the log file names.
-ARCH_TAG = {"H200": "H200", "MI250X": "MI250X", "PVC": "PVC", "TPU": "TPUv5"}
+# Architecture -> tag(s) used inside the log file names. A tuple lists the
+# candidates in priority order and the parsers take the first file that
+# exists: the TPU logs are tagged ``TPUv5`` by JAX, ``TPUv5e`` by PyTorch on
+# TorchTPU (from 16f7629) and ``TPU`` by PyTorch on torch_xla (earlier). Tags
+# are substituted whole into the file name, so ``TPUv5`` never matches a
+# ``TPUv5e`` file.
+ARCH_TAG = {"H200": "H200", "MI250X": "MI250X", "PVC": "PVC", "TPU": ("TPUv5", "TPUv5e", "TPU")}
 ARCH_ORDER = ["H200", "MI250X", "PVC", "TPU"]
 
 
