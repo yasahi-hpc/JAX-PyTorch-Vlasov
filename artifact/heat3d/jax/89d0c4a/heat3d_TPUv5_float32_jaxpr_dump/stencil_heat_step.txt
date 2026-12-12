@@ -1,0 +1,100 @@
+let heat_step = { lambda ; a:f32[32,32,32] b:f32[]. let
+    c:i32[32] = iota[dimension=0 dtype=int32 shape=(32,) sharding=None] 
+    d:i32[32] = add c 1:i32[]
+    e:i32[32] = jit[name=remainder jaxpr=remainder] d 32:i32[]
+    f:f32[32,32,32] = jit[name=_take jaxpr=_take] a e
+    g:i32[32] = iota[dimension=0 dtype=int32 shape=(32,) sharding=None] 
+    h:i32[32] = sub g 1:i32[]
+    i:i32[32] = jit[name=remainder jaxpr=remainder] h 32:i32[]
+    j:f32[32,32,32] = jit[name=_take jaxpr=_take] a i
+    k:i32[32] = iota[dimension=0 dtype=int32 shape=(32,) sharding=None] 
+    l:i32[32] = add k 1:i32[]
+    m:i32[32] = jit[name=remainder jaxpr=remainder] l 32:i32[]
+    n:f32[32,32,32] = jit[name=_take jaxpr=_take1] a m
+    o:i32[32] = iota[dimension=0 dtype=int32 shape=(32,) sharding=None] 
+    p:i32[32] = sub o 1:i32[]
+    q:i32[32] = jit[name=remainder jaxpr=remainder] p 32:i32[]
+    r:f32[32,32,32] = jit[name=_take jaxpr=_take1] a q
+    s:i32[32] = iota[dimension=0 dtype=int32 shape=(32,) sharding=None] 
+    t:i32[32] = add s 1:i32[]
+    u:i32[32] = jit[name=remainder jaxpr=remainder] t 32:i32[]
+    v:f32[32,32,32] = jit[name=_take jaxpr=_take2] a u
+    w:i32[32] = iota[dimension=0 dtype=int32 shape=(32,) sharding=None] 
+    x:i32[32] = sub w 1:i32[]
+    y:i32[32] = jit[name=remainder jaxpr=remainder] x 32:i32[]
+    z:f32[32,32,32] = jit[name=_take jaxpr=_take2] a y
+    ba:f32[32,32,32] = add f j
+    bb:f32[32,32,32] = add ba n
+    bc:f32[32,32,32] = add bb r
+    bd:f32[32,32,32] = add bc v
+    be:f32[32,32,32] = add bd z
+    bf:f32[32,32,32] = mul 6.0:f32[] a
+    bg:f32[32,32,32] = sub be bf
+    bh:f32[] = convert_element_type[new_dtype=float32 weak_type=False] b
+    bi:f32[32,32,32] = mul bh bg
+    bj:f32[32,32,32] = add a bi
+  in (bj,) } in
+let remainder = { lambda ; bk:i32[32] bl:i32[]. let
+    bm:i32[] = convert_element_type[new_dtype=int32 weak_type=False] bl
+    bn:bool[] = eq bm 0:i32[]
+    bo:i32[] = jit[name=_where jaxpr=_where] bn 1:i32[] bm
+    bp:i32[32] = rem bk bo
+    bq:bool[32] = ne bp 0:i32[]
+    br:bool[32] = lt bp 0:i32[]
+    bs:bool[] = lt bo 0:i32[]
+    bt:bool[32] = ne br bs
+    bu:bool[32] = and bt bq
+    bv:i32[32] = add bp bo
+    bw:i32[32] = select_n bu bp bv
+  in (bw,) } in
+let _take = { lambda ; bx:f32[32,32,32] by:i32[32]. let
+    bz:bool[32] = lt by 0:i32[]
+    ca:i32[32] = add by 32:i32[]
+    cb:i32[32] = jit[name=_where jaxpr=_where1] bz ca by
+    cc:i32[32,1] = broadcast_in_dim[broadcast_dimensions=(0,)] cb
+    cd:f32[32,32,32] = gather[
+      dimension_numbers=GatherDimensionNumbers(offset_dims=(1, 2), collapsed_slice_dims=(0,), start_index_map=(0,), operand_batching_dims=(), start_indices_batching_dims=())
+      fill_value=nan
+      indices_are_sorted=False
+      mode=GatherScatterMode.FILL_OR_DROP
+      slice_sizes=(1, 32, 32)
+      unique_indices=False
+    ] bx cc
+  in (cd,) } in
+let _take1 = { lambda ; ce:f32[32,32,32] cf:i32[32]. let
+    cg:bool[32] = lt cf 0:i32[]
+    ch:i32[32] = add cf 32:i32[]
+    ci:i32[32] = jit[name=_where jaxpr=_where1] cg ch cf
+    cj:i32[32,1] = broadcast_in_dim[broadcast_dimensions=(0,)] ci
+    ck:f32[32,32,32] = gather[
+      dimension_numbers=GatherDimensionNumbers(offset_dims=(0, 2), collapsed_slice_dims=(1,), start_index_map=(1,), operand_batching_dims=(), start_indices_batching_dims=())
+      fill_value=nan
+      indices_are_sorted=False
+      mode=GatherScatterMode.FILL_OR_DROP
+      slice_sizes=(32, 1, 32)
+      unique_indices=False
+    ] ce cj
+  in (ck,) } in
+let _take2 = { lambda ; cl:f32[32,32,32] cm:i32[32]. let
+    cn:bool[32] = lt cm 0:i32[]
+    co:i32[32] = add cm 32:i32[]
+    cp:i32[32] = jit[name=_where jaxpr=_where1] cn co cm
+    cq:i32[32,1] = broadcast_in_dim[broadcast_dimensions=(0,)] cp
+    cr:f32[32,32,32] = gather[
+      dimension_numbers=GatherDimensionNumbers(offset_dims=(0, 1), collapsed_slice_dims=(2,), start_index_map=(2,), operand_batching_dims=(), start_indices_batching_dims=())
+      fill_value=nan
+      indices_are_sorted=False
+      mode=GatherScatterMode.FILL_OR_DROP
+      slice_sizes=(32, 32, 1)
+      unique_indices=False
+    ] cl cq
+  in (cr,) } in
+let _where = { lambda ; cs:bool[] ct:i32[] cu:i32[]. let
+    cv:i32[] = select_n cs cu ct
+  in (cv,) } in
+let _where1 = { lambda ; cw:bool[32] cx:i32[32] cy:i32[32]. let
+    cz:i32[32] = select_n cw cy cx
+  in (cz,) } in
+{ lambda ; da:f32[32,32,32] db:f32[]. let
+    dc:f32[32,32,32] = jit[name=heat_step jaxpr=heat_step] da db
+  in (dc,) }

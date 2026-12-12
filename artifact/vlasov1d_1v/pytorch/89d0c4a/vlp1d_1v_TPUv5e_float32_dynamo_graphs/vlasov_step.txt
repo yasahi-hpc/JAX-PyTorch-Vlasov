@@ -1,0 +1,692 @@
+Graph Count: 1
+Graph Break Count: 0
+Op Count: 288
+Break Reasons:
+Ops per Graph:
+  Ops 1:
+    aten.numpy_T
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in method floor of type object at 0x7cbfd33801a0>
+    <built-in function sub>
+    <built-in function add>
+    <built-in method remainder of type object at 0x7cbfd33801a0>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function neg>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function neg>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    aten.numpy_T
+    <built-in method sum of type object at 0x7cbfd33801a0>
+    <built-in function mul>
+    <built-in function sub>
+    <built-in function fft_rfft>
+    <built-in method view_as_real of type object at 0x7cbfd33801a0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function getitem>
+    <built-in function neg>
+    <built-in function mul>
+    <built-in method stack of type object at 0x7cbfd33801a0>
+    <built-in function mul>
+    <built-in method view_as_complex of type object at 0x7cbfd33801a0>
+    <built-in method view_as_complex of type object at 0x7cbfd33801a0>
+    <built-in function fft_irfft>
+    <built-in function fft_irfft>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in method floor of type object at 0x7cbfd33801a0>
+    <built-in function sub>
+    <built-in function add>
+    <built-in function ge>
+    <built-in function lt>
+    <built-in function and_>
+    <built-in method clamp of type object at 0x7cbfd33801a0>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function neg>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function neg>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    aten.numpy_T
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in method floor of type object at 0x7cbfd33801a0>
+    <built-in function sub>
+    <built-in function add>
+    <built-in method remainder of type object at 0x7cbfd33801a0>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function neg>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function neg>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    aten.numpy_T
+Out Guards:
+  Guard 1:
+    Name: ''
+    Source: shape_env
+    Create Function: SHAPE_ENV
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 2:
+    Name: ''
+    Source: global
+    Create Function: DETERMINISTIC_ALGORITHMS
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 3:
+    Name: ''
+    Source: global
+    Create Function: GRAD_MODE
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 4:
+    Name: ''
+    Source: global
+    Create Function: DEFAULT_DEVICE
+    Guard Types: ['DEFAULT_DEVICE']
+    Code List: ['utils_device.CURRENT_DEVICE == None']
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 5:
+    Name: ''
+    Source: global
+    Create Function: GLOBAL_STATE
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 6:
+    Name: ''
+    Source: global
+    Create Function: TORCH_FUNCTION_STATE
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 7:
+    Name: ''
+    Source: global
+    Create Function: AUTOGRAD_SAVED_TENSORS_HOOKS
+    Guard Types: ['AUTOGRAD_SAVED_TENSORS_HOOKS']
+    Code List: ['torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None']
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 8:
+    Name: "L['f']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['f'], '_dynamo_dynamic_indices') == False", "hasattr(L['f'], '_dynamo_weak_dynamic_indices') == False", "hasattr(L['f'], '_dynamo_unbacked_indices') == False", "hasattr(L['f'], '_dynamo_strict_unbacked_indices') == False", "hasattr(L['f'], '_dynamo_static_indices') == False"]
+    Object Weakref: <weakref at 0x7cbbac909490; to 'Tensor' at 0x7cbf41f18870>
+    Guarded Class Weakref: <weakref at 0x7cbf7e4ae020; to 'torch._C._TensorMeta' at 0x16e3b780 (Tensor)>
+  Guard 9:
+    Name: "L['dt']"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['dt'] == 0.05"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x7cbfd402e4d0; to 'type' at 0x9b7480 (float)>
+  Guard 10:
+    Name: "G['advect_1d_vectorized']"
+    Source: global
+    Create Function: TYPE_MATCH
+    Guard Types: ['TYPE_MATCH']
+    Code List: ["___check_type_id(G['advect_1d_vectorized'], 10184416), type=<class 'function'>"]
+    Object Weakref: <weakref at 0x7cba33bf2340; to 'function' at 0x7cbf41eeeac0>
+    Guarded Class Weakref: <weakref at 0x7cbfd402fa10; to 'type' at 0x9b66e0 (function)>
+  Guard 11:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills']"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'], 137161815042192), type=<class 'module'>"]
+    Object Weakref: <weakref at 0x7cba33bf8720; to 'module' at 0x7cbf79432890>
+    Guarded Class Weakref: <weakref at 0x7cbfd4047a60; to 'type' at 0x9b2200 (module)>
+  Guard 12:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch, 137163333860096), type=<class 'module'>"]
+    Object Weakref: <weakref at 0x7cba33bf8b80; to 'module' at 0x7cbfd3ca7b00>
+    Guarded Class Weakref: <weakref at 0x7cbfd4047a60; to 'type' at 0x9b2200 (module)>
+  Guard 13:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo, 137161848897456), type=<class 'module'>"]
+    Object Weakref: <weakref at 0x7cba33a3f790; to 'module' at 0x7cbf7b47bfb0>
+    Guarded Class Weakref: <weakref at 0x7cbfd4047a60; to 'type' at 0x9b2200 (module)>
+  Guard 14:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 15:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks.__defaults__"
+    Source: global
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks.__defaults__, 10219808), type=<class 'tuple'>", "len(G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks.__defaults__) == 1"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x7cbfd4053240; to 'type' at 0x9bf120 (tuple)>
+  Guard 16:
+    Name: "G['__import_torch_dot__dynamo_dot_decorators']"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_decorators'], 137161799406096), type=<class 'module'>"]
+    Object Weakref: <weakref at 0x7cba33bf8a40; to 'module' at 0x7cbf78549210>
+    Guarded Class Weakref: <weakref at 0x7cbfd4047a60; to 'type' at 0x9b2200 (module)>
+  Guard 17:
+    Name: "G['__import_torch_dot__dynamo_dot_decorators'].patch_dynamo_config"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 18:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks.__defaults__[0]"
+    Source: global
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['NONE_MATCH']
+    Code List: ["G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks.__defaults__[0] is None"]
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 19:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].getattr_and_trace"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 20:
+    Name: "G['__builtins_dict___0']['getattr']"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__builtins_dict___0']['getattr'], 137163337965120), type=<class 'builtin_function_or_method'>"]
+    Object Weakref: <weakref at 0x7cba33bf85e0; to 'builtin_function_or_method' at 0x7cbfd4091e40>
+    Guarded Class Weakref: <weakref at 0x7cbfd40184a0; to 'type' at 0x9b26e0 (builtin_function_or_method)>
+  Guard 21:
+    Name: "G['advect_1d_vectorized']._torchdynamo_inline"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 22:
+    Name: "L['grid_v']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['grid_v'], '_dynamo_dynamic_indices') == False", "hasattr(L['grid_v'], '_dynamo_weak_dynamic_indices') == False", "hasattr(L['grid_v'], '_dynamo_unbacked_indices') == False", "hasattr(L['grid_v'], '_dynamo_strict_unbacked_indices') == False", "hasattr(L['grid_v'], '_dynamo_static_indices') == False"]
+    Object Weakref: <weakref at 0x7cba33c08220; to 'Tensor' at 0x7cbf41f18230>
+    Guarded Class Weakref: <weakref at 0x7cbf7e4ae020; to 'torch._C._TensorMeta' at 0x16e3b780 (Tensor)>
+  Guard 23:
+    Name: "L['grid_dx']"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['grid_dx'] == 0.0030679615757712823"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x7cbfd402e4d0; to 'type' at 0x9b7480 (float)>
+  Guard 24:
+    Name: "L['x_indices']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['x_indices'], '_dynamo_dynamic_indices') == False", "hasattr(L['x_indices'], '_dynamo_weak_dynamic_indices') == False", "hasattr(L['x_indices'], '_dynamo_unbacked_indices') == False", "hasattr(L['x_indices'], '_dynamo_strict_unbacked_indices') == False", "hasattr(L['x_indices'], '_dynamo_static_indices') == False"]
+    Object Weakref: <weakref at 0x7cba33c08ef0; to 'Tensor' at 0x7cbf41f18140>
+    Guarded Class Weakref: <weakref at 0x7cbf7e4ae020; to 'torch._C._TensorMeta' at 0x16e3b780 (Tensor)>
+  Guard 25:
+    Name: "G['torch']"
+    Source: global
+    Create Function: DUPLICATE_INPUT
+    Guard Types: ['DUPLICATE_INPUT']
+    Code List: ["G['__import_torch_dot__dynamo_dot_polyfills'].torch is G['torch']"]
+    Object Weakref: <weakref at 0x7cba33bf8b80; to 'module' at 0x7cbfd3ca7b00>
+    Guarded Class Weakref: <weakref at 0x7cbfd4047a60; to 'type' at 0x9b2200 (module)>
+  Guard 26:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch.floor"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch.floor, 137163330108080), type=<class 'builtin_function_or_method'>"]
+    Object Weakref: <weakref at 0x7cba33a3f4c0; to 'builtin_function_or_method' at 0x7cbfd3913ab0>
+    Guarded Class Weakref: <weakref at 0x7cbfd40184a0; to 'type' at 0x9b26e0 (builtin_function_or_method)>
+  Guard 27:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch.long"
+    Source: global
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["G['__import_torch_dot__dynamo_dot_polyfills'].torch.long == torch.int64"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x7cbfd38d9800; to 'type' at 0x7cbfd3379dc0 (dtype)>
+  Guard 28:
+    Name: "L['stencil_offsets']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['stencil_offsets'], '_dynamo_dynamic_indices') == False", "hasattr(L['stencil_offsets'], '_dynamo_weak_dynamic_indices') == False", "hasattr(L['stencil_offsets'], '_dynamo_unbacked_indices') == False", "hasattr(L['stencil_offsets'], '_dynamo_strict_unbacked_indices') == False", "hasattr(L['stencil_offsets'], '_dynamo_static_indices') == False"]
+    Object Weakref: <weakref at 0x7cba33de52b0; to 'Tensor' at 0x7cbf41f183c0>
+    Guarded Class Weakref: <weakref at 0x7cbf7e4ae020; to 'torch._C._TensorMeta' at 0x16e3b780 (Tensor)>
+  Guard 29:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch.remainder"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch.remainder, 137163330017520), type=<class 'builtin_function_or_method'>"]
+    Object Weakref: <weakref at 0x7cba33a3fbf0; to 'builtin_function_or_method' at 0x7cbfd38fd8f0>
+    Guarded Class Weakref: <weakref at 0x7cbfd40184a0; to 'type' at 0x9b26e0 (builtin_function_or_method)>
+  Guard 30:
+    Name: "L['x_batch_offsets']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['x_batch_offsets'], '_dynamo_dynamic_indices') == False", "hasattr(L['x_batch_offsets'], '_dynamo_weak_dynamic_indices') == False", "hasattr(L['x_batch_offsets'], '_dynamo_unbacked_indices') == False", "hasattr(L['x_batch_offsets'], '_dynamo_strict_unbacked_indices') == False", "hasattr(L['x_batch_offsets'], '_dynamo_static_indices') == False"]
+    Object Weakref: <weakref at 0x7cba33c087c0; to 'Tensor' at 0x7cbf41f18280>
+    Guarded Class Weakref: <weakref at 0x7cbf7e4ae020; to 'torch._C._TensorMeta' at 0x16e3b780 (Tensor)>
+  Guard 31:
+    Name: "G['lagrange5_interp_sum']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 32:
+    Name: "L['physics_mode']"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['BOOL_MATCH']
+    Code List: ["L['physics_mode'] == True"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x7cbfd406ba60; to 'type' at 0x9bcae0 (bool)>
+  Guard 33:
+    Name: "G['solve_poisson_real']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 34:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch.sum"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch.sum, 137163330133008), type=<class 'builtin_function_or_method'>"]
+    Object Weakref: <weakref at 0x7cba33a3f100; to 'builtin_function_or_method' at 0x7cbfd3919c10>
+    Guarded Class Weakref: <weakref at 0x7cbfd40184a0; to 'type' at 0x9b26e0 (builtin_function_or_method)>
+  Guard 35:
+    Name: "L['grid_dv']"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['grid_dv'] == 0.002442002442002442"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x7cbfd402e4d0; to 'type' at 0x9b7480 (float)>
+  Guard 36:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch.fft"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch.fft, 137161873570240), type=<class 'module'>"]
+    Object Weakref: <weakref at 0x7cba33a3efc0; to 'module' at 0x7cbf7cc039c0>
+    Guarded Class Weakref: <weakref at 0x7cbfd4047a60; to 'type' at 0x9b2200 (module)>
+  Guard 37:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch.fft.rfft"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch.fft.rfft, 137161898640064), type=<class 'builtin_function_or_method'>"]
+    Object Weakref: <weakref at 0x7cba33a3f8d0; to 'builtin_function_or_method' at 0x7cbf7e3ec2c0>
+    Guarded Class Weakref: <weakref at 0x7cbfd40184a0; to 'type' at 0x9b26e0 (builtin_function_or_method)>
+  Guard 38:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch.view_as_real"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch.view_as_real, 137163330025440), type=<class 'builtin_function_or_method'>"]
+    Object Weakref: <weakref at 0x7cba33a3fe20; to 'builtin_function_or_method' at 0x7cbfd38ff7e0>
+    Guarded Class Weakref: <weakref at 0x7cbfd40184a0; to 'type' at 0x9b26e0 (builtin_function_or_method)>
+  Guard 39:
+    Name: "L['grid_inv_kx_sq']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['grid_inv_kx_sq'], '_dynamo_dynamic_indices') == False", "hasattr(L['grid_inv_kx_sq'], '_dynamo_weak_dynamic_indices') == False", "hasattr(L['grid_inv_kx_sq'], '_dynamo_unbacked_indices') == False", "hasattr(L['grid_inv_kx_sq'], '_dynamo_strict_unbacked_indices') == False", "hasattr(L['grid_inv_kx_sq'], '_dynamo_static_indices') == False"]
+    Object Weakref: <weakref at 0x7cba33cdd530; to 'Tensor' at 0x7cbf41f181e0>
+    Guarded Class Weakref: <weakref at 0x7cbf7e4ae020; to 'torch._C._TensorMeta' at 0x16e3b780 (Tensor)>
+  Guard 40:
+    Name: "L['grid_inv_kx']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['grid_inv_kx'], '_dynamo_dynamic_indices') == False", "hasattr(L['grid_inv_kx'], '_dynamo_weak_dynamic_indices') == False", "hasattr(L['grid_inv_kx'], '_dynamo_unbacked_indices') == False", "hasattr(L['grid_inv_kx'], '_dynamo_strict_unbacked_indices') == False", "hasattr(L['grid_inv_kx'], '_dynamo_static_indices') == False"]
+    Object Weakref: <weakref at 0x7cba33cdda80; to 'Tensor' at 0x7cbf41f18190>
+    Guarded Class Weakref: <weakref at 0x7cbf7e4ae020; to 'torch._C._TensorMeta' at 0x16e3b780 (Tensor)>
+  Guard 41:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch.stack"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch.stack, 137163330054608), type=<class 'builtin_function_or_method'>"]
+    Object Weakref: <weakref at 0x7cba33a3f600; to 'builtin_function_or_method' at 0x7cbfd39069d0>
+    Guarded Class Weakref: <weakref at 0x7cbfd40184a0; to 'type' at 0x9b26e0 (builtin_function_or_method)>
+  Guard 42:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch.view_as_complex"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch.view_as_complex, 137163329981152), type=<class 'builtin_function_or_method'>"]
+    Object Weakref: <weakref at 0x7cba33a480e0; to 'builtin_function_or_method' at 0x7cbfd38f4ae0>
+    Guarded Class Weakref: <weakref at 0x7cbfd40184a0; to 'type' at 0x9b26e0 (builtin_function_or_method)>
+  Guard 43:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch.fft.irfft"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch.fft.irfft, 137161898639824), type=<class 'builtin_function_or_method'>"]
+    Object Weakref: <weakref at 0x7cba33a3fa60; to 'builtin_function_or_method' at 0x7cbf7e3ec1d0>
+    Guarded Class Weakref: <weakref at 0x7cbfd40184a0; to 'type' at 0x9b26e0 (builtin_function_or_method)>
+  Guard 44:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks.__defaults__"
+    Source: global
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks.__defaults__, 10219808), type=<class 'tuple'>", "len(G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks.__defaults__) == 1"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x7cbfd4053240; to 'type' at 0x9bf120 (tuple)>
+  Guard 45:
+    Name: "L['v_indices']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['v_indices'], '_dynamo_dynamic_indices') == False", "hasattr(L['v_indices'], '_dynamo_weak_dynamic_indices') == False", "hasattr(L['v_indices'], '_dynamo_unbacked_indices') == False", "hasattr(L['v_indices'], '_dynamo_strict_unbacked_indices') == False", "hasattr(L['v_indices'], '_dynamo_static_indices') == False"]
+    Object Weakref: <weakref at 0x7cba33c4c4a0; to 'Tensor' at 0x7cbf41f18050>
+    Guarded Class Weakref: <weakref at 0x7cbf7e4ae020; to 'torch._C._TensorMeta' at 0x16e3b780 (Tensor)>
+  Guard 46:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch.clamp"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch.clamp, 137163330044368), type=<class 'builtin_function_or_method'>"]
+    Object Weakref: <weakref at 0x7cba33a3f2e0; to 'builtin_function_or_method' at 0x7cbfd39041d0>
+    Guarded Class Weakref: <weakref at 0x7cbfd40184a0; to 'type' at 0x9b26e0 (builtin_function_or_method)>
+  Guard 47:
+    Name: "L['v_batch_offsets']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['v_batch_offsets'], '_dynamo_dynamic_indices') == False", "hasattr(L['v_batch_offsets'], '_dynamo_weak_dynamic_indices') == False", "hasattr(L['v_batch_offsets'], '_dynamo_unbacked_indices') == False", "hasattr(L['v_batch_offsets'], '_dynamo_strict_unbacked_indices') == False", "hasattr(L['v_batch_offsets'], '_dynamo_static_indices') == False"]
+    Object Weakref: <weakref at 0x7cba33cdcfe0; to 'Tensor' at 0x7cbf41f18320>
+    Guarded Class Weakref: <weakref at 0x7cbf7e4ae020; to 'torch._C._TensorMeta' at 0x16e3b780 (Tensor)>
+  Guard 48:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks.__defaults__"
+    Source: global
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks.__defaults__, 10219808), type=<class 'tuple'>", "len(G['__import_torch_dot__dynamo_dot_polyfills'].torch._dynamo.disable_nested_graph_breaks.__defaults__) == 1"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x7cbfd4053240; to 'type' at 0x9bf120 (tuple)>
+Compile Times: TorchDynamo compilation metrics:
+Function, Runtimes (s)
+_compile.compile_inner, 0.4667
+compile_attempt_0, 0.4221
+bytecode_tracing, 0.3984
+get_fake_value, 0.1318
+create_proxy, 0.1246
+wrap_to_fake_tensor_and_record, 0.0083
+variable_builder_call, 0.0722
+insert_deferred_runtime_asserts, 0.0080
+OutputGraph.call_user_compiler, 0.0006
+build_guards, 0.0173
+gc, 0.0005

@@ -1,0 +1,194 @@
+Generating SQLite file nsys_vlp1d_1v_float64_N4096_solver0.sqlite from nsys_vlp1d_1v_float64_N4096_solver0.nsys-rep
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/nvtx_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain NV Tools Extension (NVTX) data.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/osrt_sum.py]... 
+
+ ** OS Runtime Summary (osrt_sum):
+
+ Time (%)  Total Time (ns)  Num Calls     Avg (ns)         Med (ns)      Min (ns)     Max (ns)       StdDev (ns)             Name         
+ --------  ---------------  ---------  ---------------  ---------------  ---------  -------------  ---------------  ----------------------
+     84.2  203,425,754,464         73  2,786,654,170.7  2,865,247,616.0     61,728  2,866,738,080    470,929,120.6  pthread_cond_wait     
+      7.5   18,150,817,216        184     98,645,745.7    100,105,216.0      1,984  1,401,750,976    100,247,705.2  poll                  
+      3.3    8,000,655,904         14    571,475,421.7         35,104.0      2,400  4,000,034,272  1,452,531,220.5  pthread_cond_timedwait
+      2.8    6,656,391,680     15,331        434,178.6         12,928.0      1,088  3,584,284,192     33,082,832.0  read                  
+      0.6    1,412,704,192          8    176,588,024.0        293,232.0     21,216  1,402,807,136    495,475,576.9  sem_wait              
+      0.5    1,313,678,272         12    109,473,189.3     41,053,488.0  1,056,576  1,000,062,080    281,265,317.8  clock_nanosleep       
+      0.5    1,242,020,352      8,220        151,097.4        146,592.0      1,792      1,593,504         59,676.2  open64                
+      0.3      729,754,016      7,740         94,283.5         90,176.0      1,024      6,295,072         98,450.9  close                 
+      0.1      158,408,576        940        168,519.8          9,296.0      1,024     15,593,824        733,357.5  ioctl                 
+      0.1      144,016,448         56      2,571,722.3         18,896.0      3,264    141,321,568     18,878,493.8  fopen64               
+      0.1      143,258,848     26,918          5,322.0          5,696.0      2,016        567,008          5,134.0  munmap                
+      0.0       69,769,312         32      2,180,291.0      1,938,608.0  1,873,472      7,746,528      1,032,626.6  fork                  
+      0.0       62,746,816         93        674,696.9          1,536.0      1,024     17,093,088      3,186,977.2  pwrite                
+      0.0       55,912,928         84        665,630.1          3,664.0      1,760     55,599,776      6,066,021.6  pipe2                 
+      0.0       41,451,040     20,772          1,995.5          1,536.0      1,024        200,000          1,920.6  mmap64                
+      0.0       10,118,688          2      5,059,344.0      5,059,344.0  5,059,104      5,059,584            339.4  nanosleep             
+      0.0        8,634,496         87         99,247.1          2,752.0      1,024      7,328,192        784,783.7  waitpid               
+      0.0        4,504,192         34        132,476.2          4,672.0      1,376      1,856,192        435,286.3  open                  
+      0.0        4,084,736         56         72,941.7         11,488.0      4,736      1,357,024        228,573.8  pthread_join          
+      0.0        2,226,112        129         17,256.7          3,680.0      1,280        238,944         44,824.7  fopen                 
+      0.0        1,829,312        122         14,994.4          2,080.0      1,024        732,384         71,303.2  fclose                
+      0.0          930,240         31         30,007.7          5,536.0      1,600        339,712         78,602.6  write                 
+      0.0          642,464         53         12,122.0          7,392.0      2,400         35,776          8,815.2  fgets                 
+      0.0          629,568         54         11,658.7         12,080.0      3,840         25,536          4,250.1  fread                 
+      0.0          468,576         14         33,469.7          1,552.0      1,024        185,792         57,650.8  fcntl                 
+      0.0          418,144          8         52,268.0         54,128.0     36,128         67,328         10,185.3  pthread_create        
+      0.0          410,816          2        205,408.0        205,408.0    193,600        217,216         16,699.0  popen                 
+      0.0          363,776         11         33,070.5         15,872.0      8,224        151,392         46,710.2  sem_timedwait         
+      0.0          333,536         40          8,338.4          7,376.0      2,464         20,576          3,929.5  mmap                  
+      0.0          249,664         83          3,008.0          2,944.0      1,440         10,976          1,093.7  pthread_cond_signal   
+      0.0          169,696          2         84,848.0         84,848.0     84,096         85,600          1,063.5  flock                 
+      0.0           30,528          4          7,632.0          7,584.0      4,160         11,200          3,955.6  socket                
+      0.0           27,040          1         27,040.0         27,040.0     27,040         27,040              0.0  lstat64               
+      0.0           25,888          2         12,944.0         12,944.0     12,480         13,408            656.2  connect               
+      0.0           20,896          7          2,985.1          1,248.0      1,056         12,000          4,007.7  sigaction             
+      0.0           20,416          3          6,805.3          3,808.0      1,920         14,688          6,891.5  stat64                
+      0.0           14,240          2          7,120.0          7,120.0      4,800          9,440          3,281.0  pread                 
+      0.0           11,904          1         11,904.0         11,904.0     11,904         11,904              0.0  fstat64               
+      0.0           10,144          5          2,028.8          1,408.0      1,056          4,640          1,477.3  pread64               
+      0.0            8,160          2          4,080.0          4,080.0      4,064          4,096             22.6  pthread_cond_broadcast
+      0.0            6,336          3          2,112.0          1,728.0      1,632          2,976            749.8  fwrite                
+      0.0            3,936          2          1,968.0          1,968.0      1,856          2,080            158.4  bind                  
+      0.0            3,712          3          1,237.3          1,216.0      1,216          1,280             37.0  dup2                  
+      0.0            2,528          1          2,528.0          2,528.0      2,528          2,528              0.0  pthread_mutex_trylock 
+      0.0            2,048          1          2,048.0          2,048.0      2,048          2,048              0.0  mprotect              
+      0.0            1,824          1          1,824.0          1,824.0      1,824          1,824              0.0  openat64              
+      0.0            1,440          1          1,440.0          1,440.0      1,440          1,440              0.0  getentropy            
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_api_sum.py]... 
+
+ ** CUDA API Summary (cuda_api_sum):
+
+ Time (%)  Total Time (ns)  Num Calls    Avg (ns)     Med (ns)    Min (ns)    Max (ns)    StdDev (ns)                Name             
+ --------  ---------------  ---------  ------------  -----------  ---------  -----------  ------------  ------------------------------
+     85.0    2,431,482,176     20,589     118,096.2      8,128.0      2,688   10,122,368     187,186.7  cudaLaunchKernel              
+      7.7      221,644,032         12  18,470,336.0     13,488.0      3,680  100,247,776  38,668,299.3  cudaDeviceSynchronize         
+      4.5      128,392,064     18,012       7,128.1      5,504.0      2,592       42,016       3,626.0  cuLaunchKernel                
+      1.7       49,331,584      4,021      12,268.5     10,272.0      6,016    5,348,384     117,131.8  cudaMemcpyAsync               
+      0.5       13,923,840      2,002       6,955.0      6,848.0      5,600       17,152         657.4  cudaMemsetAsync               
+      0.3        7,188,160         10     718,816.0    466,224.0    141,088    1,602,880     544,439.1  cudaMalloc                    
+      0.1        3,438,272          2   1,719,136.0  1,719,136.0  1,289,504    2,148,768     607,591.4  cuModuleLoadData              
+      0.1        3,242,528          2   1,621,264.0  1,621,264.0  1,561,824    1,680,704      84,060.9  cudaGetDeviceProperties_v12000
+      0.0          857,344          6     142,890.7    137,920.0     75,712      204,320      55,616.2  cuModuleLoad                  
+      0.0          452,640          3     150,880.0      8,480.0      7,840      436,320     247,198.5  cuMemcpyHtoD_v2               
+      0.0          214,144          1     214,144.0    214,144.0    214,144      214,144           0.0  cuMemFree_v2                  
+      0.0          137,216          1     137,216.0    137,216.0    137,216      137,216           0.0  cuMemAlloc_v2                 
+      0.0           48,672          2      24,336.0     24,336.0     23,744       24,928         837.2  cuMemGetInfo_v2               
+      0.0           42,240         25       1,689.6      1,280.0        288        4,992       1,277.1  cudaStreamIsCapturing_v10000  
+      0.0           41,568         13       3,197.5      2,208.0      1,856        7,872       2,037.4  cudaStreamSynchronize         
+      0.0            3,296          1       3,296.0      3,296.0      3,296        3,296           0.0  cuInit                        
+      0.0            1,824          2         912.0        912.0        896          928          22.6  cuModuleGetLoadingMode        
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  ---------  ---------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     30.9    1,333,653,208      2,000  666,826.6  666,528.0   657,696   671,616      1,384.6  triton_poi_fused__to_copy__unsafe_view_add_bitwise_and_clamp_clone_div_floor_ge_index_lt_mul_neg_rs…
+     15.5      668,368,507      2,002  333,850.4  333,824.0   329,536   341,248      1,009.7  triton_poi_fused__to_copy__unsafe_view_add_clone_div_floor_index_mul_remainder_sub_unsqueeze_view_0 
+     13.5      582,408,410      1,998  291,495.7  291,488.0   288,704   296,352        748.7  triton_poi_fused__to_copy_add_floor_index_remainder_sub_unsqueeze_view_0                            
+     13.0      562,965,820      2,002  281,201.7  281,248.0   279,072   283,488        669.9  triton_poi_fused__to_copy__unsafe_view_add_clone_div_floor_index_mul_neg_remainder_rsub_select_sub_…
+     12.4      536,162,108      1,998  268,349.4  268,608.0   266,912   269,728        644.3  triton_poi_fused__to_copy_add_div_floor_index_mul_neg_remainder_rsub_select_sub_unsqueeze_view_1    
+      9.5      411,246,144      2,000  205,623.1  205,600.0   203,968   213,664        601.3  triton_poi_fused__to_copy_add_floor_sub_unsqueeze_0                                                 
+      2.5      107,301,915      2,002   53,597.4   53,568.0    51,872    56,960        738.1  void at::native::reduce_kernel<(int)128, (int)4, at::native::ReduceOp<double, at::native::func_wrap…
+      0.4       18,620,096        168  110,833.9  111,360.0   105,344   137,664      2,903.5  void at::native::vectorized_elementwise_kernel<(int)2, at::native::CUDAFunctor_add<double>, std::ar…
+      0.4       18,576,224      4,046    4,591.3    1,984.0     1,792   292,768     27,194.3  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.4       17,126,016      4,008    4,273.0    4,288.0     4,032     5,152        178.4  void vector_fft_c2r<(unsigned int)4096, EPT<(unsigned int)32>, (unsigned int)1, (unsigned int)3, (p…
+      0.3       12,178,720        168   72,492.4   75,072.0       928    79,104     13,831.4  void at::native::vectorized_elementwise_kernel<(int)2, at::native::BUnaryFunctor<double, double, do…
+      0.2       10,508,864      2,004    5,243.9    5,216.0     5,024     6,368        163.1  void vector_fft_r2c<(unsigned int)4096, EPT<(unsigned int)32>, (unsigned int)1, (unsigned int)3, (p…
+      0.2        8,778,560      6,065    1,447.4      960.0       896    76,288      5,687.5  void at::native::vectorized_elementwise_kernel<(int)2, at::native::AUnaryFunctor<double, double, do…
+      0.1        6,199,328      2,031    3,052.4    1,184.0     1,120   654,464     23,297.7  void at::native::vectorized_elementwise_kernel<(int)2, at::native::BinaryFunctor<double, double, do…
+      0.1        5,027,936         12  418,994.7  403,536.0   322,272   676,416    112,780.9  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.1        4,037,344          6  672,890.7  672,144.0   671,392   675,904      1,782.5  void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void …
+      0.1        2,952,512      2,004    1,473.3    1,440.0     1,376     2,144         86.7  void at::native::<unnamed>::CatArrayBatchedCopy_alignedK_contig<at::native::<unnamed>::OpaqueType<(…
+      0.1        2,694,624      2,004    1,344.6    1,344.0     1,280     2,336         54.8  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.0        2,071,040      2,006    1,032.4    1,024.0       928     2,048         73.5  void at::native::vectorized_elementwise_kernel<(int)2, at::native::CUDAFunctorOnSelf_add<double>, s…
+      0.0        1,757,696          4  439,424.0  439,600.0   438,624   439,872        549.9  void at::native::vectorized_elementwise_kernel<(int)2, at::native::BUnaryFunctor<long, long, long, …
+      0.0          975,520          4  243,880.0  244,032.0   241,760   245,696      1,707.0  void at::native::vectorized_elementwise_kernel<(int)4, void at::native::compare_scalar_kernel<long>…
+      0.0          912,512         12   76,042.7   76,096.0    74,912    76,544        505.7  void at::native::vectorized_elementwise_kernel<(int)2, at::native::neg_kernel_cuda(at::TensorIterat…
+      0.0          885,536          2  442,768.0  442,768.0   439,648   445,888      4,412.3  void at::native::vectorized_elementwise_kernel<(int)2, at::native::<unnamed>::launch_clamp_scalar(a…
+      0.0          875,424          6  145,904.0  135,776.0   135,200   196,928     25,000.8  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.0          804,224          2  402,112.0  402,112.0   401,568   402,656        769.3  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIterator…
+      0.0          487,968          6   81,328.0   81,424.0    80,288    82,336        696.3  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIterator…
+      0.0          454,528          6   75,754.7   75,920.0    74,976    76,256        508.3  void at::native::vectorized_elementwise_kernel<(int)2, at::native::floor_kernel_cuda(at::TensorIter…
+      0.0          454,176          6   75,696.0   76,016.0    74,688    76,320        699.5  void at::native::vectorized_elementwise_kernel<(int)2, at::native::CUDAFunctorOnOther_add<double>, …
+      0.0          271,712          6   45,285.3   45,168.0    44,640    46,432        666.5  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.0          164,448          2   82,224.0   82,224.0    82,080    82,368        203.6  void at::native::vectorized_elementwise_kernel<(int)4, at::native::BinaryFunctor<bool, bool, bool, …
+      0.0           90,368          2   45,184.0   45,184.0    45,056    45,312        181.0  void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<double, at::native::func_wrap…
+      0.0            5,632          2    2,816.0    2,816.0     2,688     2,944        181.0  void at::native::vectorized_elementwise_kernel<(int)2, at::native::cos_kernel_cuda(at::TensorIterat…
+      0.0            3,296          2    1,648.0    1,648.0     1,568     1,728        113.1  void at::native::vectorized_elementwise_kernel<(int)2, at::native::exp_kernel_cuda(at::TensorIterat…
+      0.0            2,496          3      832.0      768.0       768       960        110.9  void <unnamed>::elementwise_kernel_with_index<int, at::native::arange_cuda_out(const c10::Scalar &,…
+      0.0            2,432          2    1,216.0    1,216.0     1,056     1,376        226.3  void at::native::vectorized_elementwise_kernel<(int)2, void at::native::<unnamed>::pow_tensor_scala…
+      0.0            2,432          3      810.7      800.0       704       928        112.4  void <unnamed>::elementwise_kernel_with_index<int, at::native::arange_cuda_out(const c10::Scalar &,…
+      0.0            2,048          2    1,024.0    1,024.0     1,024     1,024          0.0  void at::native::vectorized_elementwise_kernel<(int)2, at::native::AUnaryFunctor<long, long, long, …
+      0.0            1,664          2      832.0      832.0       768       896         90.5  void <unnamed>::elementwise_kernel_with_index<int, at::native::linspace_cuda_out(const c10::Scalar …
+      0.0            1,344          1    1,344.0    1,344.0     1,344     1,344          0.0  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.0            1,248          1    1,248.0    1,248.0     1,248     1,248          0.0  void at::native::vectorized_elementwise_kernel<(int)2, at::native::reciprocal_kernel_cuda(at::Tenso…
+      0.0            1,120          1    1,120.0    1,120.0     1,120     1,120          0.0  void at::native::vectorized_elementwise_kernel<(int)4, at::native::AUnaryFunctor<double, double, bo…
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_gpu_mem_time_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Time) (cuda_gpu_mem_time_sum):
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)   Med (ns)  Min (ns)  Max (ns)  StdDev (ns)            Operation           
+ --------  ---------------  -----  ---------  --------  --------  --------  -----------  ------------------------------
+     55.5        4,091,968  4,008    1,021.0     992.0       896     1,760         92.2  [CUDA memcpy Device-to-Device]
+     25.6        1,886,400  2,002      942.3     960.0       768     2,496        178.0  [CUDA memset]                 
+     18.7        1,376,544     12  114,712.0   2,768.0     1,600   694,880    262,287.3  [CUDA memcpy Device-to-Host]  
+      0.3           24,032      4    6,008.0     848.0       768    21,568     10,373.5  [CUDA memcpy Host-to-Device]  
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_gpu_mem_size_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Size) (cuda_gpu_mem_size_sum):
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)            Operation           
+ ----------  -----  --------  --------  --------  --------  -----------  ------------------------------
+    268.763     12    22.397     0.033     0.033   134.218       52.231  [CUDA memcpy Device-to-Host]  
+    131.398  4,008     0.033     0.033     0.033     0.033        0.000  [CUDA memcpy Device-to-Device]
+      4.075      4     1.019     0.000     0.000     4.075        2.038  [CUDA memcpy Host-to-Device]  
+      0.256  2,002     0.000     0.000     0.000     0.000        0.000  [CUDA memset]                 
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/openmp_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain OpenMP event data.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/opengl_khr_range_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain KHR Extension (KHR_DEBUG) data.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/opengl_khr_gpu_range_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain GPU KHR Extension (KHR_DEBUG) data.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/vulkan_marker_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain Vulkan Debug Extension (Vulkan Debug Util) data.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/vulkan_gpu_marker_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain GPU Vulkan Debug Extension (GPU Vulkan Debug markers) data.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/dx11_pix_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain DX11 CPU debug markers.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/dx12_gpu_marker_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain DX12 GPU debug markers.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/dx12_pix_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain DX12 CPU debug markers.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/wddm_queue_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain WDDM context data.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/um_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain CUDA Unified Memory CPU page faults data.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/um_total_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain CUDA Unified Memory CPU page faults data.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/um_cpu_page_faults_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain CUDA Unified Memory CPU page faults data.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/openacc_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain OpenACC event data.
+
+Processing [nsys_vlp1d_1v_float64_N4096_solver0.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/syscall_sum.py]... 
+SKIPPED: nsys_vlp1d_1v_float64_N4096_solver0.sqlite does not contain syscall data.
+

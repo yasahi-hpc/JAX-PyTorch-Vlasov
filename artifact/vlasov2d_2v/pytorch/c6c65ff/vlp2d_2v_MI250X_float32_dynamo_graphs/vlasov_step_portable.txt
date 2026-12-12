@@ -1,0 +1,1628 @@
+Graph Count: 1
+Graph Break Count: 0
+Op Count: 647
+Break Reasons:
+Ops per Graph:
+  Ops 1:
+    <built-in method tensor of type object at 0x1527ac177bc0>
+    <built-in method arange of type object at 0x1527ac177bc0>
+    <built-in function sub>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method tensor of type object at 0x1527ac177bc0>
+    <built-in method arange of type object at 0x1527ac177bc0>
+    <built-in function sub>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method sum of type object at 0x1527ac177bc0>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function sub>
+    <built-in function fft_rfft2>
+    <built-in method view_as_real of type object at 0x1527ac177bc0>
+    <built-in function mul>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function getitem>
+    <built-in function neg>
+    <built-in function mul>
+    <built-in method stack of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function getitem>
+    <built-in function neg>
+    <built-in function mul>
+    <built-in method stack of type object at 0x1527ac177bc0>
+    <built-in method view_as_complex of type object at 0x1527ac177bc0>
+    <built-in method view_as_complex of type object at 0x1527ac177bc0>
+    <built-in method view_as_complex of type object at 0x1527ac177bc0>
+    <built-in function fft_irfft2>
+    <built-in function fft_irfft2>
+    <built-in function fft_irfft2>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in method floor of type object at 0x1527ac177bc0>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function neg>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function neg>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in method stack of type object at 0x1527ac177bc0>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method stack of type object at 0x1527ac177bc0>
+    <built-in function pad>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in method floor of type object at 0x1527ac177bc0>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function neg>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function neg>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function truediv>
+    <built-in function sub>
+    <built-in function truediv>
+    <built-in function add>
+    <built-in method stack of type object at 0x1527ac177bc0>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method stack of type object at 0x1527ac177bc0>
+    <built-in function pad>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function getitem>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method tensor of type object at 0x1527ac177bc0>
+    <built-in method arange of type object at 0x1527ac177bc0>
+    <built-in function sub>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in method tensor of type object at 0x1527ac177bc0>
+    <built-in method arange of type object at 0x1527ac177bc0>
+    <built-in function sub>
+    <built-in method zeros_like of type object at 0x1527ac177bc0>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+    <built-in function sub>
+    <built-in method remainder of type object at 0x1527ac177bc0>
+    <built-in method gather of type object at 0x1527ac177bc0>
+    <built-in function getitem>
+    <built-in function mul>
+    <built-in function add>
+Out Guards:
+  Guard 1:
+    Name: ''
+    Source: shape_env
+    Create Function: SHAPE_ENV
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 2:
+    Name: ''
+    Source: global
+    Create Function: DETERMINISTIC_ALGORITHMS
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 3:
+    Name: ''
+    Source: global
+    Create Function: GRAD_MODE
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 4:
+    Name: ''
+    Source: global
+    Create Function: DEFAULT_DEVICE
+    Guard Types: ['DEFAULT_DEVICE']
+    Code List: ['utils_device.CURRENT_DEVICE == None']
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 5:
+    Name: ''
+    Source: global
+    Create Function: GLOBAL_STATE
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 6:
+    Name: ''
+    Source: global
+    Create Function: TORCH_FUNCTION_STATE
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 7:
+    Name: ''
+    Source: global
+    Create Function: AUTOGRAD_SAVED_TENSORS_HOOKS
+    Guard Types: ['AUTOGRAD_SAVED_TENSORS_HOOKS']
+    Code List: ['torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None']
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 8:
+    Name: "L['extra']"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['extra'], 23260158292128), type=<class 'tuple'>", "not L['extra']"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf676a0; to 'type' at 0x1527ad78f0a0 (tuple)>
+  Guard 9:
+    Name: "L['impl']"
+    Source: local
+    Create Function: TYPE_MATCH
+    Guard Types: ['TYPE_MATCH']
+    Code List: ["___check_type_id(L['impl'], 23260158259040), type=<class 'function'>"]
+    Object Weakref: <weakref at 0x151cffc618a0; to 'function' at 0x15256f749300>
+    Guarded Class Weakref: <weakref at 0x1527acf4ba10; to 'type' at 0x1527ad786f60 (function)>
+  Guard 10:
+    Name: "G['__builtins_dict___0']['getattr']"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__builtins_dict___0']['getattr'], 23260149944368), type=<built-in function getattr>"]
+    Object Weakref: <weakref at 0x151d10191990; to 'builtin_function_or_method' at 0x1527acf99030>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 11:
+    Name: "L['impl']._torchdynamo_inline"
+    Source: local
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 12:
+    Name: "G['_gather_free_step']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 13:
+    Name: "G['advect_x_static']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 14:
+    Name: "L['f']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['f'], '_dynamo_dynamic_indices') == False"]
+    Object Weakref: <weakref at 0x151d122dc040; to 'Tensor' at 0x15256fb55630>
+    Guarded Class Weakref: <weakref at 0x152593a026b0; to 'torch._C._TensorMeta' at 0x161e2700 (Tensor)>
+  Guard 15:
+    Name: "L['W_x']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['W_x'], '_dynamo_dynamic_indices') == False"]
+    Object Weakref: <weakref at 0x151d122dd260; to 'Tensor' at 0x15256fb53d40>
+    Guarded Class Weakref: <weakref at 0x152593a026b0; to 'torch._C._TensorMeta' at 0x161e2700 (Tensor)>
+  Guard 16:
+    Name: "G['torch']"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'], 23260147032176), type=<module 'torch' from '/lus/work/CT6/cad16293/yasahi/test/pytorch/practice/torch_env/lib/python3.11/site-packages/torch/__init__.py'>"]
+    Object Weakref: <weakref at 0x151cffc9a2f0; to 'module' at 0x1527accd2070>
+    Guarded Class Weakref: <weakref at 0x1527acf5bc90; to 'type' at 0x1527ad78c1a0 (module)>
+  Guard 17:
+    Name: "L['blocks_x']"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['blocks_x'], 23260158263392), type=<class 'list'>", "len(L['blocks_x']) == 4"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf59350; to 'type' at 0x1527ad788060 (list)>
+  Guard 18:
+    Name: "L['blocks_x'][0]"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['blocks_x'][0], 23260158292128), type=<class 'tuple'>", "len(L['blocks_x'][0]) == 3"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf676a0; to 'type' at 0x1527ad78f0a0 (tuple)>
+  Guard 19:
+    Name: "L['blocks_x'][0][1]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][0][1] == 14"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 20:
+    Name: "L['blocks_x'][0][0]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][0][0] == 0"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 21:
+    Name: "G['__builtins_dict___0']['range']"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__builtins_dict___0']['range'], 23260158285376), type=<class 'range'>"]
+    Object Weakref: <weakref at 0x1527acf64b80; to 'type' at 0x1527ad78d640>
+    Guarded Class Weakref: <weakref at 0x1527acf1cd10; to 'type' at 0x1527ad78f720 (type)>
+  Guard 22:
+    Name: "L['blocks_x'][1]"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['blocks_x'][1], 23260158292128), type=<class 'tuple'>", "len(L['blocks_x'][1]) == 3"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf676a0; to 'type' at 0x1527ad78f0a0 (tuple)>
+  Guard 23:
+    Name: "L['blocks_x'][1][1]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][1][1] == 64"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 24:
+    Name: "L['blocks_x'][1][0]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][1][0] == 14"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 25:
+    Name: "L['blocks_x'][2]"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['blocks_x'][2], 23260158292128), type=<class 'tuple'>", "len(L['blocks_x'][2]) == 3"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf676a0; to 'type' at 0x1527ad78f0a0 (tuple)>
+  Guard 26:
+    Name: "L['blocks_x'][2][1]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][2][1] == 114"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 27:
+    Name: "L['blocks_x'][2][0]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][2][0] == 64"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 28:
+    Name: "L['blocks_x'][3]"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['blocks_x'][3], 23260158292128), type=<class 'tuple'>", "len(L['blocks_x'][3]) == 3"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf676a0; to 'type' at 0x1527ad78f0a0 (tuple)>
+  Guard 29:
+    Name: "L['blocks_x'][3][1]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][3][1] == 128"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 30:
+    Name: "L['blocks_x'][3][0]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][3][0] == 114"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 31:
+    Name: "G['torch'].tensor"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].tensor, 23260141575344), type=<built-in method tensor of type object at 0x1527ac177bc0>"]
+    Object Weakref: <weakref at 0x151d10171f30; to 'builtin_function_or_method' at 0x1527ac79dcb0>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 32:
+    Name: "L['blocks_x'][0][2]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][0][2] == -2"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 33:
+    Name: "L['blocks_x'][1][2]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][1][2] == -1"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 34:
+    Name: "L['blocks_x'][2][2]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][2][2] == 0"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 35:
+    Name: "L['blocks_x'][3][2]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_x'][3][2] == 1"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 36:
+    Name: "G['torch'].int64"
+    Source: global
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["G['torch'].int64 == torch.int64"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527ac856390; to 'type' at 0x1527ac171c00 (dtype)>
+  Guard 37:
+    Name: "G['torch'].arange"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].arange, 23260141578464), type=<built-in method arange of type object at 0x1527ac177bc0>"]
+    Object Weakref: <weakref at 0x151d101db380; to 'builtin_function_or_method' at 0x1527ac79e8e0>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 38:
+    Name: "G['torch'].zeros_like"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].zeros_like, 23260142152224), type=<built-in method zeros_like of type object at 0x1527ac177bc0>"]
+    Object Weakref: <weakref at 0x151d03f486d0; to 'builtin_function_or_method' at 0x1527ac82aa20>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 39:
+    Name: "G['static_stencil_offsets']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 40:
+    Name: "G['__builtins_dict___0']['isinstance']"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__builtins_dict___0']['isinstance'], 23260149944928), type=<built-in function isinstance>"]
+    Object Weakref: <weakref at 0x151d101926b0; to 'builtin_function_or_method' at 0x1527acf99260>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 41:
+    Name: "L['offsets']"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['offsets'], 23260158292128), type=<class 'tuple'>", "len(L['offsets']) == 6"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf676a0; to 'type' at 0x1527ad78f0a0 (tuple)>
+  Guard 42:
+    Name: "G['torch'].Tensor"
+    Source: global
+    Create Function: CLASS_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].Tensor, 371074816), type=<class 'torch.Tensor'>"]
+    Object Weakref: <weakref at 0x152593a026b0; to '_TensorMeta' at 0x161e2700>
+    Guarded Class Weakref: <weakref at 0x1527ac7b4130; to 'type' at 0x1527ac178200 (_TensorMeta)>
+  Guard 43:
+    Name: "G['__builtins_dict___0']['tuple']"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__builtins_dict___0']['tuple'], 23260158292128), type=<class 'tuple'>"]
+    Object Weakref: <weakref at 0x1527acf676a0; to 'type' at 0x1527ad78f0a0>
+    Guarded Class Weakref: <weakref at 0x1527acf1cd10; to 'type' at 0x1527ad78f720 (type)>
+  Guard 44:
+    Name: "G['__builtins_dict___0']['int']"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__builtins_dict___0']['int'], 23260158265856), type=<class 'int'>"]
+    Object Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00>
+    Guarded Class Weakref: <weakref at 0x1527acf1cd10; to 'type' at 0x1527ad78f720 (type)>
+  Guard 45:
+    Name: "L['offsets'][0]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['offsets'][0] == -2"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 46:
+    Name: "L['offsets'][1]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['offsets'][1] == -1"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 47:
+    Name: "L['offsets'][2]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['offsets'][2] == 0"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 48:
+    Name: "L['offsets'][3]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['offsets'][3] == 1"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 49:
+    Name: "L['offsets'][4]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['offsets'][4] == 2"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 50:
+    Name: "L['offsets'][5]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['offsets'][5] == 3"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 51:
+    Name: "G['__builtins_dict___0']['enumerate']"
+    Source: global
+    Create Function: CLASS_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__builtins_dict___0']['enumerate'], 23260158216736), type=<class 'enumerate'>"]
+    Object Weakref: <weakref at 0x1527acf49b70; to 'type' at 0x1527ad77ca20>
+    Guarded Class Weakref: <weakref at 0x1527acf1cd10; to 'type' at 0x1527ad78f720 (type)>
+  Guard 52:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills_dot_builtins']"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot__dynamo_dot_polyfills_dot_builtins'], 23250846503040), type=<module 'torch._dynamo.polyfills.builtins' from '/lus/work/CT6/cad16293/yasahi/test/pytorch/practice/torch_env/lib/python3.11/site-packages/torch/_dynamo/polyfills/builtins.py'>"]
+    Object Weakref: <weakref at 0x151d10192610; to 'module' at 0x152582725080>
+    Guarded Class Weakref: <weakref at 0x1527acf5bc90; to 'type' at 0x1527ad78c1a0 (module)>
+  Guard 53:
+    Name: "G['__import_torch_dot__dynamo_dot_polyfills_dot_builtins']._sentinel_missing"
+    Source: global
+    Create Function: TYPE_MATCH
+    Guard Types: ['TYPE_MATCH']
+    Code List: ["___check_type_id(G['__import_torch_dot__dynamo_dot_polyfills_dot_builtins']._sentinel_missing, 23260158293376), type=<class 'object'>"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x151d10190810; to 'type' at 0x1527ad78f580 (object)>
+  Guard 54:
+    Name: "G['__builtins_dict___0']['hasattr']"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__builtins_dict___0']['hasattr'], 23260149944528), type=<built-in function hasattr>"]
+    Object Weakref: <weakref at 0x151d10193c90; to 'builtin_function_or_method' at 0x1527acf990d0>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 55:
+    Name: "G['torch'].remainder"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].remainder, 23260142157424), type=<built-in method remainder of type object at 0x1527ac177bc0>"]
+    Object Weakref: <weakref at 0x151d10171b70; to 'builtin_function_or_method' at 0x1527ac82be70>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 56:
+    Name: "G['torch'].gather"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].gather, 23260142204176), type=<built-in method gather of type object at 0x1527ac177bc0>"]
+    Object Weakref: <weakref at 0x151d101dbf60; to 'builtin_function_or_method' at 0x1527ac837510>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 57:
+    Name: "L['W_y']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['W_y'], '_dynamo_dynamic_indices') == False"]
+    Object Weakref: <weakref at 0x151d10185800; to 'Tensor' at 0x15256ffa9db0>
+    Guarded Class Weakref: <weakref at 0x152593a026b0; to 'torch._C._TensorMeta' at 0x161e2700 (Tensor)>
+  Guard 58:
+    Name: "L['blocks_y']"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['blocks_y'], 23260158263392), type=<class 'list'>", "len(L['blocks_y']) == 4"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf59350; to 'type' at 0x1527ad788060 (list)>
+  Guard 59:
+    Name: "L['blocks_y'][0]"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['blocks_y'][0], 23260158292128), type=<class 'tuple'>", "len(L['blocks_y'][0]) == 3"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf676a0; to 'type' at 0x1527ad78f0a0 (tuple)>
+  Guard 60:
+    Name: "L['blocks_y'][0][1]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][0][1] == 14"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 61:
+    Name: "L['blocks_y'][0][0]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][0][0] == 0"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 62:
+    Name: "L['blocks_y'][1]"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['blocks_y'][1], 23260158292128), type=<class 'tuple'>", "len(L['blocks_y'][1]) == 3"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf676a0; to 'type' at 0x1527ad78f0a0 (tuple)>
+  Guard 63:
+    Name: "L['blocks_y'][1][1]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][1][1] == 64"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 64:
+    Name: "L['blocks_y'][1][0]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][1][0] == 14"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 65:
+    Name: "L['blocks_y'][2]"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['blocks_y'][2], 23260158292128), type=<class 'tuple'>", "len(L['blocks_y'][2]) == 3"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf676a0; to 'type' at 0x1527ad78f0a0 (tuple)>
+  Guard 66:
+    Name: "L['blocks_y'][2][1]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][2][1] == 114"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 67:
+    Name: "L['blocks_y'][2][0]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][2][0] == 64"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 68:
+    Name: "L['blocks_y'][3]"
+    Source: local
+    Create Function: SEQUENCE_LENGTH
+    Guard Types: ['TYPE_MATCH', 'SEQUENCE_LENGTH']
+    Code List: ["___check_type_id(L['blocks_y'][3], 23260158292128), type=<class 'tuple'>", "len(L['blocks_y'][3]) == 3"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf676a0; to 'type' at 0x1527ad78f0a0 (tuple)>
+  Guard 69:
+    Name: "L['blocks_y'][3][1]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][3][1] == 128"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 70:
+    Name: "L['blocks_y'][3][0]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][3][0] == 114"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 71:
+    Name: "L['blocks_y'][0][2]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][0][2] == -2"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 72:
+    Name: "L['blocks_y'][1][2]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][1][2] == -1"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 73:
+    Name: "L['blocks_y'][2][2]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][2][2] == 0"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 74:
+    Name: "L['blocks_y'][3][2]"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['blocks_y'][3][2] == 1"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf5a7a0; to 'type' at 0x1527ad788a00 (int)>
+  Guard 75:
+    Name: "L['physics_mode']"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['BOOL_MATCH']
+    Code List: ["L['physics_mode'] == True"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf7fce0; to 'type' at 0x1527ad777c60 (bool)>
+  Guard 76:
+    Name: "G['solve_poisson_backend']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 77:
+    Name: "G['solve_poisson_real']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 78:
+    Name: "G['compute_rho']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 79:
+    Name: "G['torch'].sum"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].sum, 23260141639200), type=<built-in method sum of type object at 0x1527ac177bc0>"]
+    Object Weakref: <weakref at 0x151d101db010; to 'builtin_function_or_method' at 0x1527ac7ad620>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 80:
+    Name: "L['grid_dvx']"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['grid_dvx'] == 0.07874015748031496"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf4abb0; to 'type' at 0x1527ad785f20 (float)>
+  Guard 81:
+    Name: "L['grid_dvy']"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['grid_dvy'] == 0.07874015748031496"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf4abb0; to 'type' at 0x1527ad785f20 (float)>
+  Guard 82:
+    Name: "G['compute_poisson_real']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 83:
+    Name: "G['torch'].fft"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].fft, 23251117352224), type=<module 'torch.fft' from '/lus/work/CT6/cad16293/yasahi/test/pytorch/practice/torch_env/lib/python3.11/site-packages/torch/fft/__init__.py'>"]
+    Object Weakref: <weakref at 0x151cffc9a1b0; to 'module' at 0x152592972520>
+    Guarded Class Weakref: <weakref at 0x1527acf5bc90; to 'type' at 0x1527ad78c1a0 (module)>
+  Guard 84:
+    Name: "G['torch'].fft.rfft2"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].fft.rfft2, 23251144521456), type=<built-in function fft_rfft2>"]
+    Object Weakref: <weakref at 0x151d101719e0; to 'builtin_function_or_method' at 0x15259435b6f0>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 85:
+    Name: "G['torch'].view_as_real"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].view_as_real, 23260142281136), type=<built-in method view_as_real of type object at 0x1527ac177bc0>"]
+    Object Weakref: <weakref at 0x151d03f4b880; to 'builtin_function_or_method' at 0x1527ac84a1b0>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 86:
+    Name: "L['grid_inv_ksq']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['grid_inv_ksq'], '_dynamo_dynamic_indices') == False"]
+    Object Weakref: <weakref at 0x151d101c3f10; to 'Tensor' at 0x15256fb340f0>
+    Guarded Class Weakref: <weakref at 0x152593a026b0; to 'torch._C._TensorMeta' at 0x161e2700 (Tensor)>
+  Guard 87:
+    Name: "L['grid_kx']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['grid_kx'], '_dynamo_dynamic_indices') == False"]
+    Object Weakref: <weakref at 0x151cffc60ef0; to 'Tensor' at 0x15256fb35040>
+    Guarded Class Weakref: <weakref at 0x152593a026b0; to 'torch._C._TensorMeta' at 0x161e2700 (Tensor)>
+  Guard 88:
+    Name: "L['grid_ky']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['grid_ky'], '_dynamo_dynamic_indices') == False"]
+    Object Weakref: <weakref at 0x151cffc61760; to 'Tensor' at 0x15256fb35130>
+    Guarded Class Weakref: <weakref at 0x152593a026b0; to 'torch._C._TensorMeta' at 0x161e2700 (Tensor)>
+  Guard 89:
+    Name: "G['torch'].stack"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].stack, 23260142197136), type=<built-in method stack of type object at 0x1527ac177bc0>"]
+    Object Weakref: <weakref at 0x151d101da570; to 'builtin_function_or_method' at 0x1527ac835990>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 90:
+    Name: "G['torch'].view_as_complex"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].view_as_complex, 23260141577584), type=<built-in method view_as_complex of type object at 0x1527ac177bc0>"]
+    Object Weakref: <weakref at 0x151d03f4b970; to 'builtin_function_or_method' at 0x1527ac79e570>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 91:
+    Name: "G['torch'].fft.irfft2"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].fft.irfft2, 23251144521216), type=<built-in function fft_irfft2>"]
+    Object Weakref: <weakref at 0x151d03f49490; to 'builtin_function_or_method' at 0x15259435b600>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 92:
+    Name: "G['advect_v_static']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 93:
+    Name: "G['build_v_tap_weights']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 94:
+    Name: "L['dt']"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['dt'] == 0.05"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf4abb0; to 'type' at 0x1527ad785f20 (float)>
+  Guard 95:
+    Name: "G['torch'].floor"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].floor, 23260141629696), type=<built-in method floor of type object at 0x1527ac177bc0>"]
+    Object Weakref: <weakref at 0x151d101d98f0; to 'builtin_function_or_method' at 0x1527ac7ab100>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 96:
+    Name: "G['torch'].long"
+    Source: global
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["G['torch'].long == torch.int64"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527ac856390; to 'type' at 0x1527ac171c00 (dtype)>
+  Guard 97:
+    Name: "G['lagrange5_weights']"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 98:
+    Name: "G['torch'].nn"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].nn, 23251130616304), type=<module 'torch.nn' from '/lus/work/CT6/cad16293/yasahi/test/pytorch/practice/torch_env/lib/python3.11/site-packages/torch/nn/__init__.py'>"]
+    Object Weakref: <weakref at 0x151cffc9b790; to 'module' at 0x1525936189f0>
+    Guarded Class Weakref: <weakref at 0x1527acf5bc90; to 'type' at 0x1527ad78c1a0 (module)>
+  Guard 99:
+    Name: "G['torch'].nn.functional"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].nn.functional, 23251127988480), type=<module 'torch.nn.functional' from '/lus/work/CT6/cad16293/yasahi/test/pytorch/practice/torch_env/lib/python3.11/site-packages/torch/nn/functional.py'>"]
+    Object Weakref: <weakref at 0x151d03f49b20; to 'module' at 0x152593397100>
+    Guarded Class Weakref: <weakref at 0x1527acf5bc90; to 'type' at 0x1527ad78c1a0 (module)>
+  Guard 100:
+    Name: "G['torch'].nn.functional.pad"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 101:
+    Name: "G['__import_torch_dot_nn_dot_functional']"
+    Source: global
+    Create Function: DUPLICATE_INPUT
+    Guard Types: ['DUPLICATE_INPUT']
+    Code List: ["G['torch'].nn.functional is G['__import_torch_dot_nn_dot_functional']"]
+    Object Weakref: <weakref at 0x151d03f49b20; to 'module' at 0x152593397100>
+    Guarded Class Weakref: <weakref at 0x1527acf5bc90; to 'type' at 0x1527ad78c1a0 (module)>
+  Guard 102:
+    Name: "G['__import_torch_dot_nn_dot_functional'].has_torch_function_unary"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['__import_torch_dot_nn_dot_functional'].has_torch_function_unary, 23260142319424), type=<built-in function _has_torch_function_unary>"]
+    Object Weakref: <weakref at 0x151d10190d60; to 'builtin_function_or_method' at 0x1527ac853740>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 103:
+    Name: "G['__import_torch_dot_nn_dot_functional']"
+    Source: global
+    Create Function: DUPLICATE_INPUT
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 104:
+    Name: "G['__import_torch_dot_nn_dot_functional'].torch"
+    Source: global
+    Create Function: DUPLICATE_INPUT
+    Guard Types: ['DUPLICATE_INPUT']
+    Code List: ["G['torch'] is G['__import_torch_dot_nn_dot_functional'].torch"]
+    Object Weakref: <weakref at 0x151cffc9a2f0; to 'module' at 0x1527accd2070>
+    Guarded Class Weakref: <weakref at 0x1527acf5bc90; to 'type' at 0x1527ad78c1a0 (module)>
+  Guard 105:
+    Name: "G['torch'].jit"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].jit, 23251117352624), type=<module 'torch.jit' from '/lus/work/CT6/cad16293/yasahi/test/pytorch/practice/torch_env/lib/python3.11/site-packages/torch/jit/__init__.py'>"]
+    Object Weakref: <weakref at 0x151d101d93a0; to 'module' at 0x1525929726b0>
+    Guarded Class Weakref: <weakref at 0x1527acf5bc90; to 'type' at 0x1527ad78c1a0 (module)>
+  Guard 106:
+    Name: "G['torch'].jit.is_scripting"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 107:
+    Name: "G['__import_torch_dot_nn_dot_functional']"
+    Source: global
+    Create Function: DUPLICATE_INPUT
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 108:
+    Name: "G['torch'].are_deterministic_algorithms_enabled"
+    Source: global
+    Create Function: CLOSURE_MATCH
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 109:
+    Name: ''
+    Source: global
+    Create Function: DETERMINISTIC_ALGORITHMS
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 110:
+    Name: "G['__import_torch_dot_nn_dot_functional']"
+    Source: global
+    Create Function: DUPLICATE_INPUT
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 111:
+    Name: "G['torch']._C"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch']._C, 23260141727680), type=<module 'torch._C' from '/lus/work/CT6/cad16293/yasahi/test/pytorch/practice/torch_env/lib/python3.11/site-packages/torch/_C.cpython-311-x86_64-linux-gnu.so'>"]
+    Object Weakref: <weakref at 0x151cffc9b4c0; to 'module' at 0x1527ac7c2fc0>
+    Guarded Class Weakref: <weakref at 0x1527acf5bc90; to 'type' at 0x1527ad78c1a0 (module)>
+  Guard 112:
+    Name: "G['torch']._C._nn"
+    Source: global
+    Create Function: MODULE_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch']._C._nn, 23251144509536), type=<module 'torch._C._nn'>"]
+    Object Weakref: <weakref at 0x151d101dae80; to 'module' at 0x152594358860>
+    Guarded Class Weakref: <weakref at 0x1527acf5bc90; to 'type' at 0x1527ad78c1a0 (module)>
+  Guard 113:
+    Name: "G['torch']._C._nn.pad"
+    Source: global
+    Create Function: BUILTIN_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch']._C._nn.pad, 23251144516256), type=<built-in function pad>"]
+    Object Weakref: <weakref at 0x151d03f48e00; to 'builtin_function_or_method' at 0x15259435a2a0>
+    Guarded Class Weakref: <weakref at 0x1527acf345e0; to 'type' at 0x1527ad78bd20 (builtin_function_or_method)>
+  Guard 114:
+    Name: "G['torch'].nn.functional.pad.__defaults__[0]"
+    Source: global
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["G['torch'].nn.functional.pad.__defaults__[0] == 'constant'"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x1527acf78f40; to 'type' at 0x1527ad792580 (str)>
+  Guard 115:
+    Name: "G['torch'].nn.functional.pad.__defaults__[1]"
+    Source: global
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['NONE_MATCH']
+    Code List: ["G['torch'].nn.functional.pad.__defaults__[1] is None"]
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 116:
+    Name: "G['__import_torch_dot_nn_dot_functional']"
+    Source: global
+    Create Function: DUPLICATE_INPUT
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 117:
+    Name: "G['__import_torch_dot_nn_dot_functional']"
+    Source: global
+    Create Function: DUPLICATE_INPUT
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 118:
+    Name: "G['__import_torch_dot_nn_dot_functional']"
+    Source: global
+    Create Function: DUPLICATE_INPUT
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 119:
+    Name: ''
+    Source: global
+    Create Function: DETERMINISTIC_ALGORITHMS
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 120:
+    Name: "G['__import_torch_dot_nn_dot_functional']"
+    Source: global
+    Create Function: DUPLICATE_INPUT
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+Compile Times: TorchDynamo compilation metrics:
+Function                           Runtimes (s)
+-------------------------------  --------------
+_compile.compile_inner                   1.5453
+compile_attempt_0                        1.5135
+bytecode_tracing                         1.4637
+get_fake_value                           0.3225
+create_proxy                             0.3175
+wrap_to_fake_tensor_and_record           0.0048
+variable_builder_call                    0.4832
+insert_deferred_runtime_asserts          0.0225
+OutputGraph.call_user_compiler           0.0002
+build_guards                             0.0161
+gc                                       0.0006

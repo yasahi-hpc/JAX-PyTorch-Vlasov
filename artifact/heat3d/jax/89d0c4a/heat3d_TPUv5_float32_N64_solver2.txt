@@ -1,0 +1,33 @@
+Solver: heat_step_conv (type=2)
+Running simulation without diagnostics (num_steps=0). Steps: 200
+Warming up JIT compilation...
+JIT compilation done. Starting timed run...
+
+Jax version: 0.11.2
+Backend: JAX 0.11.2, jaxlib 0.11.2, tpu (TFRT TPU v5 lite Built on Oct 7 2026 00:47:01 (1791359221) cl/994787025)
+Device: TPU v5 lite
+Grid: 64 x 64 x 64 (N=262,144 points), dtype=float32
+Configuration: lx=6.28319, dt=0.02, kappa=0.001, nbiter=200, coeff=kappa*dt/dx^2=0.00207506
+Times (s): best=0.007830, avg=0.007874 over 5 runs
+Estimated bandwidth (GB/s): best=53.57, avg=53.27
+Timing: best=0.007830 s, median=0.007864 s over 5 repeats of 200 steps (0.0392 ms/step)
+Device event time: n/a
+Plausibility (best): 53.57 GB/s = 6.2% of the 859.0 GB/s peak -> OK
+Errors vs analytical PDE at t=4.000000e+00: L2rel=3.241e-04, Linf=5.706e-04
+Correctness: OK (finite and L2rel < 1; coeff=0.0021, stable)
+
+Memory statistics
+Device memory before main loop : 3.82 MiB
+Device memory after main loop  : 5.82 MiB
+Device peak memory             : 5.82 MiB
+Device reserved memory         : 0.00 MiB
+Device peak reserved memory    : 0.00 MiB
+Peak source                    : run (setup peak 2.32 MiB, process peak 5.82 MiB)
+Device memory limit            : 16126.00 MiB
+Host peak RSS                  : 5012.89 MiB
+
+Compiled memory analysis (per chunk, compiler-reported)
+Argument size                  : 2.00 MiB
+Output size                    : 2.00 MiB
+Temp size                      : 0.00 MiB
+Peak memory                    : 14.01 MiB

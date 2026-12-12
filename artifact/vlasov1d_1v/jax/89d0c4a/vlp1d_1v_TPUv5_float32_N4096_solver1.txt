@@ -1,0 +1,29 @@
+Jax version: 0.11.2
+Starting simulation on TPU v5 lite using float32 precision with Poisson solver and solver type vlasov_step_matrix_diag.
+Grid: 4096x4096, Steps: 6, chunks: 0, diag_freq: 1000
+Running simulation without diagnostics (num_steps=0). Steps: 6
+Warming up JIT compilation...
+JIT compilation done. Starting timed run...
+Elapsed time: 1.196226 [s]
+Timing: best=1.196226 s, median=1.196299 s over 5 repeats of 6 steps (199.3710 ms/step)
+Device event time: n/a
+Backend: JAX 0.11.2, jaxlib 0.11.2, tpu (TFRT TPU v5 lite Built on Oct 7 2026 00:47:01 (1791359221) cl/994787025)
+Device: TPU v5 lite (tpu:0)
+Plausibility (modelled): 2.36 GB/s = 0.3% of the 859.0 GB/s peak -> OK
+Correctness: OK (finite=True, max|f-f0|=1.791e-04, relative mass change=1.490e-07, L2 norm of f=6.878665161e+02)
+
+Memory statistics
+Device memory before main loop : 68.85 MiB
+Device memory after main loop  : 132.94 MiB
+Device peak memory             : 132.95 MiB
+Device reserved memory         : 961.06 MiB
+Device peak reserved memory    : 961.06 MiB
+Peak source                    : run (setup peak 65.89 MiB, process peak 132.95 MiB)
+Device memory limit            : 16126.00 MiB
+Host peak RSS                  : 5310.11 MiB
+
+Compiled memory analysis (per chunk, compiler-reported)
+Argument size                  : 64.09 MiB
+Output size                    : 64.09 MiB
+Temp size                      : 1090.06 MiB
+Peak memory                    : 960.57 MiB

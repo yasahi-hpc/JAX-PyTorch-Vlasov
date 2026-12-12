@@ -1,0 +1,193 @@
+Generating SQLite file nsys_heat3d_float64_N512_solver1.sqlite from nsys_heat3d_float64_N512_solver1.nsys-rep
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/nvtx_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain NV Tools Extension (NVTX) data.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/osrt_sum.py]... 
+
+ ** OS Runtime Summary (osrt_sum):
+
+ Time (%)  Total Time (ns)  Num Calls    Avg (ns)      Med (ns)    Min (ns)     Max (ns)       StdDev (ns)             Name         
+ --------  ---------------  ---------  -------------  -----------  ---------  -------------  ---------------  ----------------------
+     97.0  736,460,026,784      1,511  487,399,091.2     68,800.0      1,056  3,353,655,904  1,133,153,381.2  pthread_cond_wait     
+      2.0   14,903,316,480        508   29,337,237.2      6,224.0      1,024  3,243,578,496    224,937,028.3  futex                 
+      1.0    7,281,306,496        410   17,759,284.1    169,344.0      1,024    100,117,728     33,988,226.8  poll                  
+      0.0      308,336,384        896      344,125.4     10,080.0      1,024    119,162,752      4,417,082.3  ioctl                 
+      0.0      194,682,240      1,488      130,834.8    146,864.0      1,664        415,520         48,256.7  open64                
+      0.0      155,757,248        213      731,254.7     14,944.0      7,968    136,042,528      9,328,312.3  pthread_join          
+      0.0      123,785,312      1,492       82,966.0     93,808.0      1,024        529,600         34,683.2  close                 
+      0.0       37,721,504      4,366        8,639.8      8,544.0      1,024         99,968          7,245.2  read                  
+      0.0       10,212,768      2,511        4,067.2      3,872.0      1,728         13,920            944.7  openat                
+      0.0        9,058,624        242       37,432.3     36,000.0     20,608         74,880          9,744.5  pthread_create        
+      0.0        8,220,480         23      357,412.2    372,672.0    181,344        453,632         72,156.2  posix_spawnp          
+      0.0        5,118,208        200       25,591.0      6,672.0      1,024        365,536         61,879.6  pthread_mutex_lock    
+      0.0        5,058,112          1    5,058,112.0  5,058,112.0  5,058,112      5,058,112              0.0  nanosleep             
+      0.0        4,998,560      1,364        3,664.6      2,656.0      1,888        138,432          8,004.7  munmap                
+      0.0        3,631,520        151       24,049.8      8,576.0      1,216        279,968         38,819.1  fopen                 
+      0.0        3,456,576         23      150,285.9    164,320.0     43,648        178,208         41,866.4  waitpid               
+      0.0        3,100,128      1,402        2,211.2      1,536.0      1,024         21,408          1,990.7  mmap64                
+      0.0        2,147,456      1,055        2,035.5      1,600.0      1,024         23,200          1,688.5  pthread_cond_signal   
+      0.0        1,334,208         90       14,824.5      3,856.0      1,056        222,784         44,021.6  open                  
+      0.0        1,204,576        129        9,337.8      2,592.0      1,024        109,152         17,693.2  fclose                
+      0.0          903,552        233        3,877.9      1,600.0      1,024        324,768         21,192.5  write                 
+      0.0          786,368         87        9,038.7      5,824.0      1,344         37,088          7,746.7  pthread_cond_broadcast
+      0.0          785,344         11       71,394.9     15,008.0      8,576        459,040        134,957.8  sem_timedwait         
+      0.0          515,136         72        7,154.7      5,184.0      1,056         24,992          5,551.8  fread                 
+      0.0          460,320         43       10,705.1      9,152.0      2,688         48,096          7,398.4  mmap                  
+      0.0          366,208         10       36,620.8      1,392.0      1,056        101,696         45,948.4  fcntl                 
+      0.0          350,624         44        7,968.7      3,296.0      1,600         25,056          6,505.9  fwrite                
+      0.0          226,016          7       32,288.0     21,056.0      2,144        106,912         34,221.8  fgets                 
+      0.0          181,504          6       30,250.7      6,272.0      5,632        135,168         51,811.5  fopen64               
+      0.0          153,344          1      153,344.0    153,344.0    153,344        153,344              0.0  sem_wait              
+      0.0          115,936         23        5,040.7      4,768.0      3,584          9,280          1,234.9  pipe                  
+      0.0          112,736         12        9,394.7      9,696.0      5,696         14,048          2,263.8  pthread_rwlock_rdlock 
+      0.0           72,384         21        3,446.9      3,264.0      2,560          6,432            801.4  pread                 
+      0.0           67,360          3       22,453.3     24,448.0      9,408         33,504         12,171.2  pthread_cond_timedwait
+      0.0           19,136          4        4,784.0      4,544.0      1,984          8,064          2,738.6  pipe2                 
+      0.0           17,856          8        2,232.0      1,424.0      1,216          7,648          2,194.5  pthread_rwlock_wrlock 
+      0.0           14,080          2        7,040.0      7,040.0      4,608          9,472          3,439.4  socket                
+      0.0           13,152          1       13,152.0     13,152.0     13,152         13,152              0.0  connect               
+      0.0            3,360          2        1,680.0      1,680.0      1,376          1,984            429.9  sigaction             
+      0.0            3,232          1        3,232.0      3,232.0      3,232          3,232              0.0  bind                  
+      0.0            1,312          1        1,312.0      1,312.0      1,312          1,312              0.0  fdopen                
+      0.0            1,088          1        1,088.0      1,088.0      1,088          1,088              0.0  listen                
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_api_sum.py]... 
+
+ ** CUDA API Summary (cuda_api_sum):
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)   Min (ns)   Max (ns)    StdDev (ns)                    Name                  
+ --------  ---------------  ---------  -----------  ---------  --------  -----------  ------------  ---------------------------------------
+     58.9      120,962,912         14  8,640,208.0    2,272.0     1,248  120,917,600  32,315,656.5  cuMemAlloc_v2                          
+     24.5       50,407,456         14  3,600,532.6    2,880.0     2,336   50,360,352  13,458,402.0  cuMemFree_v2                           
+      2.9        5,924,928      2,503      2,367.1    2,016.0     1,568       29,408       1,786.2  cuLaunchKernel                         
+      2.7        5,600,672      1,226      4,568.2    4,288.0     3,616       26,048       1,827.0  cuMemcpyDtoDAsync_v2                   
+      2.5        5,049,408         12    420,784.0    7,632.0     3,552    4,786,464   1,375,777.3  cuMemHostAlloc                         
+      1.7        3,410,880          4    852,720.0  888,864.0   727,264      905,888      85,079.8  cudaGetDeviceProperties_v12000         
+      0.9        1,767,264          2    883,632.0  883,632.0   773,984      993,280     155,065.7  cuModuleLoadData                       
+      0.7        1,392,448         20     69,622.4   55,552.0    27,488      296,640      56,237.2  cuModuleLoadFatBinary                  
+      0.6        1,188,064        173      6,867.4    5,408.0       800       93,344       7,701.4  cuLaunchHostFunc                       
+      0.5        1,002,208         66     15,185.0    1,248.0       608      333,888      62,735.1  cuStreamSynchronize                    
+      0.5        1,001,568         25     40,062.7    3,712.0     2,560      336,672      75,115.7  cuStreamCreate                         
+      0.5          956,480          9    106,275.6    9,984.0     9,184      329,088     145,498.2  cuEventSynchronize                     
+      0.4          898,144         21     42,768.8      832.0       384      529,280     127,879.6  cudaGetFuncBySymbol_v11000             
+      0.4          804,256         32     25,133.0    3,280.0     2,176      124,544      39,077.7  cudaStreamCreateWithFlags              
+      0.3          702,496         20     35,124.8   17,264.0     8,736      198,464      46,340.0  cuModuleUnload                         
+      0.3          669,792         17     39,399.5   37,952.0     9,760       58,656      11,578.0  cuMemGetInfo_v2                        
+      0.3          586,016        346      1,693.7    1,088.0       256       16,128       2,167.2  cuEventRecord                          
+      0.2          473,728         18     26,318.2   11,936.0     6,496       65,408      22,594.3  cuMemcpyDtoHAsync_v2                   
+      0.1          287,456          1    287,456.0  287,456.0   287,456      287,456           0.0  cuGraphInstantiateWithFlags            
+      0.1          287,392         44      6,531.6    5,136.0     3,168       26,560       4,303.0  cuMemcpyHtoDAsync_v2                   
+      0.1          256,864        253      1,015.3      864.0       288        4,768         560.2  cuStreamWaitEvent                      
+      0.1          215,072          4     53,768.0    5,728.0     5,536      198,080      96,208.1  cuStreamCreateWithPriority             
+      0.1          179,488      1,090        164.7      128.0        32        1,344         154.4  cuCtxSetCurrent                        
+      0.1          168,064         24      7,002.7    5,936.0     5,024       18,592       3,285.5  cuStreamDestroy_v2                     
+      0.1          162,112          2     81,056.0   81,056.0     3,584      158,528     109,562.0  cudaHostAlloc                          
+      0.1          153,376         11     13,943.3    4,128.0     2,720      104,288      30,049.8  cuMemFreeHost                          
+      0.1          147,168        840        175.2      128.0        32          992         130.5  cuGetProcAddress_v2                    
+      0.1          143,616         18      7,978.7    3,504.0     1,504       40,992      11,850.0  cuMemsetD32Async                       
+      0.1          111,168      1,226         90.7       96.0        32          576          32.4  cuStreamIsCapturing                    
+      0.0          100,128         12      8,344.0    6,688.0     6,336       19,904       3,913.6  cuGraphLaunch                          
+      0.0           83,648          4     20,912.0    4,240.0     3,168       72,000      34,066.2  cudaMalloc                             
+      0.0           67,808         76        892.2      736.0       256        3,648         588.5  cuEventCreate                          
+      0.0           49,792          4     12,448.0    9,600.0     2,656       27,936      11,893.5  cudaMemsetAsync                        
+      0.0           47,520         70        678.9      512.0       128        3,584         541.7  cuEventDestroy_v2                      
+      0.0           36,256          1     36,256.0   36,256.0    36,256       36,256           0.0  cuGraphExecDestroy                     
+      0.0           34,080         30      1,136.0      944.0       640        2,432         393.2  cuGraphExecMemcpyNodeSetParams         
+      0.0           24,576         20      1,228.8    1,168.0       384        2,848         774.9  cuGraphExecKernelNodeSetParams_v2      
+      0.0           17,600          2      8,800.0    8,800.0     1,664       15,936      10,091.8  cudaFree                               
+      0.0           15,520          1     15,520.0   15,520.0    15,520       15,520           0.0  cuGraphCreate                          
+      0.0           15,104          1     15,104.0   15,104.0    15,104       15,104           0.0  cuCtxSynchronize                       
+      0.0           12,288          2      6,144.0    6,144.0     1,600       10,688       6,426.2  cuGraphAddKernelNode_v2                
+      0.0            8,832         20        441.6      272.0       160        2,624         591.2  cuOccupancyMaxActiveClusters           
+      0.0            8,224          3      2,741.3    3,072.0     1,600        3,552       1,017.1  cuInit                                 
+      0.0            3,456          1      3,456.0    3,456.0     3,456        3,456           0.0  cuGraphDestroy                         
+      0.0            2,848          3        949.3      640.0       352        1,856         798.3  cuGraphAddMemcpyNode                   
+      0.0            2,048          2      1,024.0    1,024.0       896        1,152         181.0  cudaEventCreateWithFlags               
+      0.0            1,792          2        896.0      896.0       512        1,280         543.1  cuOccupancyAvailableDynamicSMemPerBlock
+      0.0              160          2         80.0       80.0        64           96          22.6  cuModuleGetLoadingMode                 
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances   Avg (ns)     Med (ns)    Min (ns)  Max (ns)   StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  -----------  -----------  --------  ---------  -----------  ----------------------------------------------------------------------------------------------------
+     97.2    1,208,472,874      1,203  1,004,549.4  1,007,072.0       832  1,015,680     50,311.4  loop_add_fusion                                                                                     
+      0.6        7,810,048         12    650,837.3    650,784.0   645,952    654,688      3,269.3  wrapped_cosine                                                                                      
+      0.6        7,760,704         13    596,977.2    596,864.0   593,600    601,216      2,123.3  loop_multiply_fusion                                                                                
+      0.6        6,936,160          8    867,020.0    867,216.0   864,896    868,928      1,284.7  wrapped_multiply                                                                                    
+      0.5        6,191,360         12    515,946.7    517,904.0   493,600    529,152     12,683.2  wrapped_broadcast                                                                                   
+      0.2        2,641,696         11    240,154.2    284,160.0     1,696    334,144    119,286.8  input_reduce_fusion                                                                                 
+      0.1        1,731,136          2    865,568.0    865,568.0   863,040    868,096      3,575.1  wrapped_subtract                                                                                    
+      0.1        1,211,104      1,200      1,009.3      1,024.0       832      2,496        145.6  loop_add_fusion_1                                                                                   
+      0.0          596,576          1    596,576.0    596,576.0   596,576    596,576          0.0  wrapped_abs                                                                                         
+      0.0          277,344         12     23,112.0     21,200.0    20,576     27,552      3,123.2  stream_executor::gpu::RedzoneAllocatorKernelImpl(unsigned char *, unsigned char, unsigned long, uns…
+      0.0          118,208          9     13,134.2     10,816.0     8,832     20,064      4,377.1  stream_executor::gpu::<unnamed>::DelayKernel(volatile stream_executor::GpuSemaphoreState *, stream_…
+      0.0           30,400         13      2,338.5      2,400.0     1,536      3,520        596.6  input_reduce_fusion_1                                                                               
+      0.0            7,296          6      1,216.0      1,200.0       896      1,568        280.4  void stream_executor::gpu::xla_fp_comparison<double>(T1 *, T1 *, float, unsigned long, int *)       
+      0.0            1,888          1      1,888.0      1,888.0     1,888      1,888          0.0  wrapped_divide                                                                                      
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_gpu_mem_time_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Time) (cuda_gpu_mem_time_sum):
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)            Operation           
+ --------  ---------------  -----  ---------  ---------  --------  --------  -----------  ------------------------------
+    100.0      711,404,995  1,226  580,265.1  585,984.0       896   591,232     57,607.1  [CUDA memcpy Device-to-Device]
+      0.0           68,288     44    1,552.0      896.0       768     4,000      1,091.6  [CUDA memcpy Host-to-Device]  
+      0.0           37,248     18    2,069.3    1,728.0     1,376     4,480        868.6  [CUDA memcpy Device-to-Host]  
+      0.0           31,712     22    1,441.5      736.0       704     3,744      1,166.7  [CUDA memset]                 
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_gpu_mem_size_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Size) (cuda_gpu_mem_size_sum):
+
+  Total (MB)    Count  Avg (MB)   Med (MB)   Min (MB)  Max (MB)   StdDev (MB)            Operation           
+ -------------  -----  ---------  ---------  --------  ---------  -----------  ------------------------------
+ 1,303,522.574  1,226  1,063.232  1,073.742     0.000  1,073.742      105.752  [CUDA memcpy Device-to-Device]
+        50.382     22      2.290      0.000     0.000      8.389        3.822  [CUDA memset]                 
+         0.012     18      0.001      0.000     0.000      0.004        0.002  [CUDA memcpy Device-to-Host]  
+         0.004     44      0.000      0.000     0.000      0.004        0.001  [CUDA memcpy Host-to-Device]  
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/openmp_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain OpenMP event data.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/opengl_khr_range_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain KHR Extension (KHR_DEBUG) data.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/opengl_khr_gpu_range_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain GPU KHR Extension (KHR_DEBUG) data.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/vulkan_marker_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain Vulkan Debug Extension (Vulkan Debug Util) data.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/vulkan_gpu_marker_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain GPU Vulkan Debug Extension (GPU Vulkan Debug markers) data.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/dx11_pix_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain DX11 CPU debug markers.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/dx12_gpu_marker_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain DX12 GPU debug markers.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/dx12_pix_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain DX12 CPU debug markers.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/wddm_queue_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain WDDM context data.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/um_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain CUDA Unified Memory CPU page faults data.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/um_total_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain CUDA Unified Memory CPU page faults data.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/um_cpu_page_faults_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain CUDA Unified Memory CPU page faults data.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/openacc_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain OpenACC event data.
+
+Processing [nsys_heat3d_float64_N512_solver1.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/syscall_sum.py]... 
+SKIPPED: nsys_heat3d_float64_N512_solver1.sqlite does not contain syscall data.
+

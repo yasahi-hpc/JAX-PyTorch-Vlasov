@@ -1,0 +1,982 @@
+let jaxpr = { lambda ; a:f32[128] b:f32[65] c:i32[] d:f32[128,128] e:f32[128] f:f32[128]. let
+    g:i32[] = add c 1:i32[]
+    h:f32[128] = mul a a
+    i:f32[128] = mul h a
+    j:f32[128] = mul i a
+    k:f32[128] = mul j a
+    l:f32[128] = div a 20.0:f32[]
+    m:f32[128] = div h 24.0:f32[]
+    n:f32[128] = sub l m
+    o:f32[128] = div i 24.0:f32[]
+    p:f32[128] = sub n o
+    q:f32[128] = div j 24.0:f32[]
+    r:f32[128] = add p q
+    s:f32[128] = div k 120.0:f32[]
+    t:f32[128] = sub r s
+    u:f32[128] = div a 2.0:f32[]
+    v:f32[128] = neg u
+    w:f32[128] = mul 2.0:f32[] h
+    x:f32[128] = div w 3.0:f32[]
+    y:f32[128] = add v x
+    z:f32[128] = div i 24.0:f32[]
+    ba:f32[128] = sub y z
+    bb:f32[128] = div j 6.0:f32[]
+    bc:f32[128] = sub ba bb
+    bd:f32[128] = div k 24.0:f32[]
+    be:f32[128] = add bc bd
+    bf:f32[128] = div a 3.0:f32[]
+    bg:f32[128] = sub 1.0:f32[] bf
+    bh:f32[128] = mul 5.0:f32[] h
+    bi:f32[128] = div bh 4.0:f32[]
+    bj:f32[128] = sub bg bi
+    bk:f32[128] = mul 5.0:f32[] i
+    bl:f32[128] = div bk 12.0:f32[]
+    bm:f32[128] = add bj bl
+    bn:f32[128] = div j 4.0:f32[]
+    bo:f32[128] = add bm bn
+    bp:f32[128] = div k 12.0:f32[]
+    bq:f32[128] = sub bo bp
+    br:f32[128] = mul 2.0:f32[] h
+    bs:f32[128] = div br 3.0:f32[]
+    bt:f32[128] = add a bs
+    bu:f32[128] = mul 7.0:f32[] i
+    bv:f32[128] = div bu 12.0:f32[]
+    bw:f32[128] = sub bt bv
+    bx:f32[128] = div j 6.0:f32[]
+    by:f32[128] = sub bw bx
+    bz:f32[128] = div k 12.0:f32[]
+    ca:f32[128] = add by bz
+    cb:f32[128] = div a 4.0:f32[]
+    cc:f32[128] = neg cb
+    cd:f32[128] = div h 24.0:f32[]
+    ce:f32[128] = sub cc cd
+    cf:f32[128] = mul 7.0:f32[] i
+    cg:f32[128] = div cf 24.0:f32[]
+    ch:f32[128] = add ce cg
+    ci:f32[128] = div j 24.0:f32[]
+    cj:f32[128] = add ch ci
+    ck:f32[128] = div k 24.0:f32[]
+    cl:f32[128] = sub cj ck
+    cm:f32[128] = div a 30.0:f32[]
+    cn:f32[128] = div i 24.0:f32[]
+    co:f32[128] = sub cm cn
+    cp:f32[128] = div k 120.0:f32[]
+    cq:f32[128] = add co cp
+    cr:f32[6,128] = stack[axis=0] t be bq ca cl cq
+    cs:f32[128,14] = slice[
+      limit_indices=(128, 14)
+      start_indices=(0, 0)
+      strides=None
+    ] d
+    ct:f32[128,14] = jit[name=_roll_static jaxpr=_roll_static] cs
+    cu:f32[128,50] = slice[
+      limit_indices=(128, 64)
+      start_indices=(0, 14)
+      strides=None
+    ] d
+    cv:f32[128,50] = jit[name=_roll_static jaxpr=_roll_static1] cu
+    cw:f32[128,50] = slice[
+      limit_indices=(128, 114)
+      start_indices=(0, 64)
+      strides=None
+    ] d
+    cx:f32[128,50] = jit[name=_roll_static jaxpr=_roll_static2] cw
+    cy:f32[128,14] = slice[
+      limit_indices=(128, 128)
+      start_indices=(0, 114)
+      strides=None
+    ] d
+    cz:f32[128,14] = jit[name=_roll_static jaxpr=_roll_static3] cy
+    da:f32[128,128] = concatenate[dimension=1] ct cv cx cz
+    db:f32[128,128] = broadcast_in_dim 0.0:f32[]
+    dc:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static4] da
+    dd:f32[1,128] = slice[
+      limit_indices=(1, 128)
+      start_indices=(0, 0)
+      strides=None
+    ] cr
+    de:f32[128] = squeeze[dimensions=(0,)] dd
+    df:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] de
+    dg:f32[128,128] = mul dc df
+    dh:f32[128,128] = add db dg
+    di:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static5] da
+    dj:f32[1,128] = slice[
+      limit_indices=(2, 128)
+      start_indices=(1, 0)
+      strides=None
+    ] cr
+    dk:f32[128] = squeeze[dimensions=(0,)] dj
+    dl:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] dk
+    dm:f32[128,128] = mul di dl
+    dn:f32[128,128] = add dh dm
+    do:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static6] da
+    dp:f32[1,128] = slice[
+      limit_indices=(3, 128)
+      start_indices=(2, 0)
+      strides=None
+    ] cr
+    dq:f32[128] = squeeze[dimensions=(0,)] dp
+    dr:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] dq
+    ds:f32[128,128] = mul do dr
+    dt:f32[128,128] = add dn ds
+    du:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static7] da
+    dv:f32[1,128] = slice[
+      limit_indices=(4, 128)
+      start_indices=(3, 0)
+      strides=None
+    ] cr
+    dw:f32[128] = squeeze[dimensions=(0,)] dv
+    dx:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] dw
+    dy:f32[128,128] = mul du dx
+    dz:f32[128,128] = add dt dy
+    ea:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static8] da
+    eb:f32[1,128] = slice[
+      limit_indices=(5, 128)
+      start_indices=(4, 0)
+      strides=None
+    ] cr
+    ec:f32[128] = squeeze[dimensions=(0,)] eb
+    ed:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] ec
+    ee:f32[128,128] = mul ea ed
+    ef:f32[128,128] = add dz ee
+    eg:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static9] da
+    eh:f32[1,128] = slice[
+      limit_indices=(6, 128)
+      start_indices=(5, 0)
+      strides=None
+    ] cr
+    ei:f32[128] = squeeze[dimensions=(0,)] eh
+    ej:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] ei
+    ek:f32[128,128] = mul eg ej
+    el:f32[128,128] = add ef ek
+    em:f32[128] en:f32[128] eo:f32[128] = jit[
+      name=solve_poisson
+      jaxpr=solve_poisson
+    ] el b 0.07874015748031496:f32[]
+    ep:f32[128] = mul em 0.05000000074505806:f32[]
+    eq:f32[128] = div ep 0.07874015718698502:f32[]
+    er:f32[128] = floor eq
+    es:f32[128] = sub eq er
+    et:i32[128] = convert_element_type[new_dtype=int32 weak_type=False] er
+    eu:f32[128] = mul es es
+    ev:f32[128] = mul eu es
+    ew:f32[128] = mul ev es
+    ex:f32[128] = mul ew es
+    ey:f32[128] = div es 20.0:f32[]
+    ez:f32[128] = div eu 24.0:f32[]
+    fa:f32[128] = sub ey ez
+    fb:f32[128] = div ev 24.0:f32[]
+    fc:f32[128] = sub fa fb
+    fd:f32[128] = div ew 24.0:f32[]
+    fe:f32[128] = add fc fd
+    ff:f32[128] = div ex 120.0:f32[]
+    fg:f32[128] = sub fe ff
+    fh:f32[128] = div es 2.0:f32[]
+    fi:f32[128] = neg fh
+    fj:f32[128] = mul 2.0:f32[] eu
+    fk:f32[128] = div fj 3.0:f32[]
+    fl:f32[128] = add fi fk
+    fm:f32[128] = div ev 24.0:f32[]
+    fn:f32[128] = sub fl fm
+    fo:f32[128] = div ew 6.0:f32[]
+    fp:f32[128] = sub fn fo
+    fq:f32[128] = div ex 24.0:f32[]
+    fr:f32[128] = add fp fq
+    fs:f32[128] = div es 3.0:f32[]
+    ft:f32[128] = sub 1.0:f32[] fs
+    fu:f32[128] = mul 5.0:f32[] eu
+    fv:f32[128] = div fu 4.0:f32[]
+    fw:f32[128] = sub ft fv
+    fx:f32[128] = mul 5.0:f32[] ev
+    fy:f32[128] = div fx 12.0:f32[]
+    fz:f32[128] = add fw fy
+    ga:f32[128] = div ew 4.0:f32[]
+    gb:f32[128] = add fz ga
+    gc:f32[128] = div ex 12.0:f32[]
+    gd:f32[128] = sub gb gc
+    ge:f32[128] = mul 2.0:f32[] eu
+    gf:f32[128] = div ge 3.0:f32[]
+    gg:f32[128] = add es gf
+    gh:f32[128] = mul 7.0:f32[] ev
+    gi:f32[128] = div gh 12.0:f32[]
+    gj:f32[128] = sub gg gi
+    gk:f32[128] = div ew 6.0:f32[]
+    gl:f32[128] = sub gj gk
+    gm:f32[128] = div ex 12.0:f32[]
+    gn:f32[128] = add gl gm
+    go:f32[128] = div es 4.0:f32[]
+    gp:f32[128] = neg go
+    gq:f32[128] = div eu 24.0:f32[]
+    gr:f32[128] = sub gp gq
+    gs:f32[128] = mul 7.0:f32[] ev
+    gt:f32[128] = div gs 24.0:f32[]
+    gu:f32[128] = add gr gt
+    gv:f32[128] = div ew 24.0:f32[]
+    gw:f32[128] = add gu gv
+    gx:f32[128] = div ex 24.0:f32[]
+    gy:f32[128] = sub gw gx
+    gz:f32[128] = div es 30.0:f32[]
+    ha:f32[128] = div ev 24.0:f32[]
+    hb:f32[128] = sub gz ha
+    hc:f32[128] = div ex 120.0:f32[]
+    hd:f32[128] = add hb hc
+    he:f32[6,128] = stack[axis=0] fg fr gd gn gy hd
+    hf:f32[128] = broadcast_in_dim 0.0:f32[]
+    hg:bool[128] = eq et -1:i32[]
+    hh:f32[1,128] = slice[
+      limit_indices=(1, 128)
+      start_indices=(0, 0)
+      strides=None
+    ] he
+    hi:f32[128] = squeeze[dimensions=(0,)] hh
+    hj:f32[128] = jit[name=_where jaxpr=_where] hg hi 0.0:f32[]
+    hk:f32[128] = add hf hj
+    hl:bool[128] = eq et -2:i32[]
+    hm:f32[1,128] = slice[
+      limit_indices=(2, 128)
+      start_indices=(1, 0)
+      strides=None
+    ] he
+    hn:f32[128] = squeeze[dimensions=(0,)] hm
+    ho:f32[128] = jit[name=_where jaxpr=_where] hl hn 0.0:f32[]
+    hp:f32[128] = add hk ho
+    hq:bool[128] = eq et -3:i32[]
+    hr:f32[1,128] = slice[
+      limit_indices=(3, 128)
+      start_indices=(2, 0)
+      strides=None
+    ] he
+    hs:f32[128] = squeeze[dimensions=(0,)] hr
+    ht:f32[128] = jit[name=_where jaxpr=_where] hq hs 0.0:f32[]
+    hu:f32[128] = add hp ht
+    hv:bool[128] = eq et -4:i32[]
+    hw:f32[1,128] = slice[
+      limit_indices=(4, 128)
+      start_indices=(3, 0)
+      strides=None
+    ] he
+    hx:f32[128] = squeeze[dimensions=(0,)] hw
+    hy:f32[128] = jit[name=_where jaxpr=_where] hv hx 0.0:f32[]
+    hz:f32[128] = add hu hy
+    ia:bool[128] = eq et -5:i32[]
+    ib:f32[1,128] = slice[
+      limit_indices=(5, 128)
+      start_indices=(4, 0)
+      strides=None
+    ] he
+    ic:f32[128] = squeeze[dimensions=(0,)] ib
+    id:f32[128] = jit[name=_where jaxpr=_where] ia ic 0.0:f32[]
+    ie:f32[128] = add hz id
+    if:bool[128] = eq et -6:i32[]
+    ig:f32[1,128] = slice[
+      limit_indices=(6, 128)
+      start_indices=(5, 0)
+      strides=None
+    ] he
+    ih:f32[128] = squeeze[dimensions=(0,)] ig
+    ii:f32[128] = jit[name=_where jaxpr=_where] if ih 0.0:f32[]
+    ij:f32[128] = add ie ii
+    ik:f32[128] = broadcast_in_dim 0.0:f32[]
+    il:bool[128] = eq et 0:i32[]
+    im:f32[1,128] = slice[
+      limit_indices=(1, 128)
+      start_indices=(0, 0)
+      strides=None
+    ] he
+    in:f32[128] = squeeze[dimensions=(0,)] im
+    io:f32[128] = jit[name=_where jaxpr=_where] il in 0.0:f32[]
+    ip:f32[128] = add ik io
+    iq:bool[128] = eq et -1:i32[]
+    ir:f32[1,128] = slice[
+      limit_indices=(2, 128)
+      start_indices=(1, 0)
+      strides=None
+    ] he
+    is:f32[128] = squeeze[dimensions=(0,)] ir
+    it:f32[128] = jit[name=_where jaxpr=_where] iq is 0.0:f32[]
+    iu:f32[128] = add ip it
+    iv:bool[128] = eq et -2:i32[]
+    iw:f32[1,128] = slice[
+      limit_indices=(3, 128)
+      start_indices=(2, 0)
+      strides=None
+    ] he
+    ix:f32[128] = squeeze[dimensions=(0,)] iw
+    iy:f32[128] = jit[name=_where jaxpr=_where] iv ix 0.0:f32[]
+    iz:f32[128] = add iu iy
+    ja:bool[128] = eq et -3:i32[]
+    jb:f32[1,128] = slice[
+      limit_indices=(4, 128)
+      start_indices=(3, 0)
+      strides=None
+    ] he
+    jc:f32[128] = squeeze[dimensions=(0,)] jb
+    jd:f32[128] = jit[name=_where jaxpr=_where] ja jc 0.0:f32[]
+    je:f32[128] = add iz jd
+    jf:bool[128] = eq et -4:i32[]
+    jg:f32[1,128] = slice[
+      limit_indices=(5, 128)
+      start_indices=(4, 0)
+      strides=None
+    ] he
+    jh:f32[128] = squeeze[dimensions=(0,)] jg
+    ji:f32[128] = jit[name=_where jaxpr=_where] jf jh 0.0:f32[]
+    jj:f32[128] = add je ji
+    jk:bool[128] = eq et -5:i32[]
+    jl:f32[1,128] = slice[
+      limit_indices=(6, 128)
+      start_indices=(5, 0)
+      strides=None
+    ] he
+    jm:f32[128] = squeeze[dimensions=(0,)] jl
+    jn:f32[128] = jit[name=_where jaxpr=_where] jk jm 0.0:f32[]
+    jo:f32[128] = add jj jn
+    jp:f32[128] = broadcast_in_dim 0.0:f32[]
+    jq:bool[128] = eq et 1:i32[]
+    jr:f32[1,128] = slice[
+      limit_indices=(1, 128)
+      start_indices=(0, 0)
+      strides=None
+    ] he
+    js:f32[128] = squeeze[dimensions=(0,)] jr
+    jt:f32[128] = jit[name=_where jaxpr=_where] jq js 0.0:f32[]
+    ju:f32[128] = add jp jt
+    jv:bool[128] = eq et 0:i32[]
+    jw:f32[1,128] = slice[
+      limit_indices=(2, 128)
+      start_indices=(1, 0)
+      strides=None
+    ] he
+    jx:f32[128] = squeeze[dimensions=(0,)] jw
+    jy:f32[128] = jit[name=_where jaxpr=_where] jv jx 0.0:f32[]
+    jz:f32[128] = add ju jy
+    ka:bool[128] = eq et -1:i32[]
+    kb:f32[1,128] = slice[
+      limit_indices=(3, 128)
+      start_indices=(2, 0)
+      strides=None
+    ] he
+    kc:f32[128] = squeeze[dimensions=(0,)] kb
+    kd:f32[128] = jit[name=_where jaxpr=_where] ka kc 0.0:f32[]
+    ke:f32[128] = add jz kd
+    kf:bool[128] = eq et -2:i32[]
+    kg:f32[1,128] = slice[
+      limit_indices=(4, 128)
+      start_indices=(3, 0)
+      strides=None
+    ] he
+    kh:f32[128] = squeeze[dimensions=(0,)] kg
+    ki:f32[128] = jit[name=_where jaxpr=_where] kf kh 0.0:f32[]
+    kj:f32[128] = add ke ki
+    kk:bool[128] = eq et -3:i32[]
+    kl:f32[1,128] = slice[
+      limit_indices=(5, 128)
+      start_indices=(4, 0)
+      strides=None
+    ] he
+    km:f32[128] = squeeze[dimensions=(0,)] kl
+    kn:f32[128] = jit[name=_where jaxpr=_where] kk km 0.0:f32[]
+    ko:f32[128] = add kj kn
+    kp:bool[128] = eq et -4:i32[]
+    kq:f32[1,128] = slice[
+      limit_indices=(6, 128)
+      start_indices=(5, 0)
+      strides=None
+    ] he
+    kr:f32[128] = squeeze[dimensions=(0,)] kq
+    ks:f32[128] = jit[name=_where jaxpr=_where] kp kr 0.0:f32[]
+    kt:f32[128] = add ko ks
+    ku:f32[128] = broadcast_in_dim 0.0:f32[]
+    kv:bool[128] = eq et 2:i32[]
+    kw:f32[1,128] = slice[
+      limit_indices=(1, 128)
+      start_indices=(0, 0)
+      strides=None
+    ] he
+    kx:f32[128] = squeeze[dimensions=(0,)] kw
+    ky:f32[128] = jit[name=_where jaxpr=_where] kv kx 0.0:f32[]
+    kz:f32[128] = add ku ky
+    la:bool[128] = eq et 1:i32[]
+    lb:f32[1,128] = slice[
+      limit_indices=(2, 128)
+      start_indices=(1, 0)
+      strides=None
+    ] he
+    lc:f32[128] = squeeze[dimensions=(0,)] lb
+    ld:f32[128] = jit[name=_where jaxpr=_where] la lc 0.0:f32[]
+    le:f32[128] = add kz ld
+    lf:bool[128] = eq et 0:i32[]
+    lg:f32[1,128] = slice[
+      limit_indices=(3, 128)
+      start_indices=(2, 0)
+      strides=None
+    ] he
+    lh:f32[128] = squeeze[dimensions=(0,)] lg
+    li:f32[128] = jit[name=_where jaxpr=_where] lf lh 0.0:f32[]
+    lj:f32[128] = add le li
+    lk:bool[128] = eq et -1:i32[]
+    ll:f32[1,128] = slice[
+      limit_indices=(4, 128)
+      start_indices=(3, 0)
+      strides=None
+    ] he
+    lm:f32[128] = squeeze[dimensions=(0,)] ll
+    ln:f32[128] = jit[name=_where jaxpr=_where] lk lm 0.0:f32[]
+    lo:f32[128] = add lj ln
+    lp:bool[128] = eq et -2:i32[]
+    lq:f32[1,128] = slice[
+      limit_indices=(5, 128)
+      start_indices=(4, 0)
+      strides=None
+    ] he
+    lr:f32[128] = squeeze[dimensions=(0,)] lq
+    ls:f32[128] = jit[name=_where jaxpr=_where] lp lr 0.0:f32[]
+    lt:f32[128] = add lo ls
+    lu:bool[128] = eq et -3:i32[]
+    lv:f32[1,128] = slice[
+      limit_indices=(6, 128)
+      start_indices=(5, 0)
+      strides=None
+    ] he
+    lw:f32[128] = squeeze[dimensions=(0,)] lv
+    lx:f32[128] = jit[name=_where jaxpr=_where] lu lw 0.0:f32[]
+    ly:f32[128] = add lt lx
+    lz:f32[128] = broadcast_in_dim 0.0:f32[]
+    ma:bool[128] = eq et 3:i32[]
+    mb:f32[1,128] = slice[
+      limit_indices=(1, 128)
+      start_indices=(0, 0)
+      strides=None
+    ] he
+    mc:f32[128] = squeeze[dimensions=(0,)] mb
+    md:f32[128] = jit[name=_where jaxpr=_where] ma mc 0.0:f32[]
+    me:f32[128] = add lz md
+    mf:bool[128] = eq et 2:i32[]
+    mg:f32[1,128] = slice[
+      limit_indices=(2, 128)
+      start_indices=(1, 0)
+      strides=None
+    ] he
+    mh:f32[128] = squeeze[dimensions=(0,)] mg
+    mi:f32[128] = jit[name=_where jaxpr=_where] mf mh 0.0:f32[]
+    mj:f32[128] = add me mi
+    mk:bool[128] = eq et 1:i32[]
+    ml:f32[1,128] = slice[
+      limit_indices=(3, 128)
+      start_indices=(2, 0)
+      strides=None
+    ] he
+    mm:f32[128] = squeeze[dimensions=(0,)] ml
+    mn:f32[128] = jit[name=_where jaxpr=_where] mk mm 0.0:f32[]
+    mo:f32[128] = add mj mn
+    mp:bool[128] = eq et 0:i32[]
+    mq:f32[1,128] = slice[
+      limit_indices=(4, 128)
+      start_indices=(3, 0)
+      strides=None
+    ] he
+    mr:f32[128] = squeeze[dimensions=(0,)] mq
+    ms:f32[128] = jit[name=_where jaxpr=_where] mp mr 0.0:f32[]
+    mt:f32[128] = add mo ms
+    mu:bool[128] = eq et -1:i32[]
+    mv:f32[1,128] = slice[
+      limit_indices=(5, 128)
+      start_indices=(4, 0)
+      strides=None
+    ] he
+    mw:f32[128] = squeeze[dimensions=(0,)] mv
+    mx:f32[128] = jit[name=_where jaxpr=_where] mu mw 0.0:f32[]
+    my:f32[128] = add mt mx
+    mz:bool[128] = eq et -2:i32[]
+    na:f32[1,128] = slice[
+      limit_indices=(6, 128)
+      start_indices=(5, 0)
+      strides=None
+    ] he
+    nb:f32[128] = squeeze[dimensions=(0,)] na
+    nc:f32[128] = jit[name=_where jaxpr=_where] mz nb 0.0:f32[]
+    nd:f32[128] = add my nc
+    ne:f32[128] = broadcast_in_dim 0.0:f32[]
+    nf:bool[128] = eq et 4:i32[]
+    ng:f32[1,128] = slice[
+      limit_indices=(1, 128)
+      start_indices=(0, 0)
+      strides=None
+    ] he
+    nh:f32[128] = squeeze[dimensions=(0,)] ng
+    ni:f32[128] = jit[name=_where jaxpr=_where] nf nh 0.0:f32[]
+    nj:f32[128] = add ne ni
+    nk:bool[128] = eq et 3:i32[]
+    nl:f32[1,128] = slice[
+      limit_indices=(2, 128)
+      start_indices=(1, 0)
+      strides=None
+    ] he
+    nm:f32[128] = squeeze[dimensions=(0,)] nl
+    nn:f32[128] = jit[name=_where jaxpr=_where] nk nm 0.0:f32[]
+    no:f32[128] = add nj nn
+    np:bool[128] = eq et 2:i32[]
+    nq:f32[1,128] = slice[
+      limit_indices=(3, 128)
+      start_indices=(2, 0)
+      strides=None
+    ] he
+    nr:f32[128] = squeeze[dimensions=(0,)] nq
+    ns:f32[128] = jit[name=_where jaxpr=_where] np nr 0.0:f32[]
+    nt:f32[128] = add no ns
+    nu:bool[128] = eq et 1:i32[]
+    nv:f32[1,128] = slice[
+      limit_indices=(4, 128)
+      start_indices=(3, 0)
+      strides=None
+    ] he
+    nw:f32[128] = squeeze[dimensions=(0,)] nv
+    nx:f32[128] = jit[name=_where jaxpr=_where] nu nw 0.0:f32[]
+    ny:f32[128] = add nt nx
+    nz:bool[128] = eq et 0:i32[]
+    oa:f32[1,128] = slice[
+      limit_indices=(5, 128)
+      start_indices=(4, 0)
+      strides=None
+    ] he
+    ob:f32[128] = squeeze[dimensions=(0,)] oa
+    oc:f32[128] = jit[name=_where jaxpr=_where] nz ob 0.0:f32[]
+    od:f32[128] = add ny oc
+    oe:bool[128] = eq et -1:i32[]
+    of:f32[1,128] = slice[
+      limit_indices=(6, 128)
+      start_indices=(5, 0)
+      strides=None
+    ] he
+    og:f32[128] = squeeze[dimensions=(0,)] of
+    oh:f32[128] = jit[name=_where jaxpr=_where] oe og 0.0:f32[]
+    oi:f32[128] = add od oh
+    oj:f32[128] = broadcast_in_dim 0.0:f32[]
+    ok:bool[128] = eq et 5:i32[]
+    ol:f32[1,128] = slice[
+      limit_indices=(1, 128)
+      start_indices=(0, 0)
+      strides=None
+    ] he
+    om:f32[128] = squeeze[dimensions=(0,)] ol
+    on:f32[128] = jit[name=_where jaxpr=_where] ok om 0.0:f32[]
+    oo:f32[128] = add oj on
+    op:bool[128] = eq et 4:i32[]
+    oq:f32[1,128] = slice[
+      limit_indices=(2, 128)
+      start_indices=(1, 0)
+      strides=None
+    ] he
+    or:f32[128] = squeeze[dimensions=(0,)] oq
+    os:f32[128] = jit[name=_where jaxpr=_where] op or 0.0:f32[]
+    ot:f32[128] = add oo os
+    ou:bool[128] = eq et 3:i32[]
+    ov:f32[1,128] = slice[
+      limit_indices=(3, 128)
+      start_indices=(2, 0)
+      strides=None
+    ] he
+    ow:f32[128] = squeeze[dimensions=(0,)] ov
+    ox:f32[128] = jit[name=_where jaxpr=_where] ou ow 0.0:f32[]
+    oy:f32[128] = add ot ox
+    oz:bool[128] = eq et 2:i32[]
+    pa:f32[1,128] = slice[
+      limit_indices=(4, 128)
+      start_indices=(3, 0)
+      strides=None
+    ] he
+    pb:f32[128] = squeeze[dimensions=(0,)] pa
+    pc:f32[128] = jit[name=_where jaxpr=_where] oz pb 0.0:f32[]
+    pd:f32[128] = add oy pc
+    pe:bool[128] = eq et 1:i32[]
+    pf:f32[1,128] = slice[
+      limit_indices=(5, 128)
+      start_indices=(4, 0)
+      strides=None
+    ] he
+    pg:f32[128] = squeeze[dimensions=(0,)] pf
+    ph:f32[128] = jit[name=_where jaxpr=_where] pe pg 0.0:f32[]
+    pi:f32[128] = add pd ph
+    pj:bool[128] = eq et 0:i32[]
+    pk:f32[1,128] = slice[
+      limit_indices=(6, 128)
+      start_indices=(5, 0)
+      strides=None
+    ] he
+    pl:f32[128] = squeeze[dimensions=(0,)] pk
+    pm:f32[128] = jit[name=_where jaxpr=_where] pj pl 0.0:f32[]
+    pn:f32[128] = add pi pm
+    po:f32[7,128] = stack[axis=0] ij jo kt ly nd oi pn
+    pp:f32[128,134] = jit[
+      name=_pad
+      jaxpr={ lambda ; el:f32[128,128] pq:i32[]. let
+          pr:f32[] = convert_element_type[new_dtype=float32 weak_type=False] pq
+          pp:f32[128,134] = pad[
+            padding_config=((np.int64(0), np.int64(0), 0), (np.int64(3), np.int64(3), 0))
+          ] el pr
+        in (pp,) }
+    ] el 0:i32[]
+    ps:f32[128,128] = broadcast_in_dim 0.0:f32[]
+    pt:f32[1,128] = slice[
+      limit_indices=(1, 128)
+      start_indices=(0, 0)
+      strides=None
+    ] po
+    pu:f32[128] = squeeze[dimensions=(0,)] pt
+    pv:f32[128,1] = broadcast_in_dim[broadcast_dimensions=(0,)] pu
+    pw:f32[128,128] = slice[
+      limit_indices=(128, 134)
+      start_indices=(0, 6)
+      strides=None
+    ] pp
+    px:f32[128,128] = mul pv pw
+    py:f32[128,128] = add ps px
+    pz:f32[1,128] = slice[
+      limit_indices=(2, 128)
+      start_indices=(1, 0)
+      strides=None
+    ] po
+    qa:f32[128] = squeeze[dimensions=(0,)] pz
+    qb:f32[128,1] = broadcast_in_dim[broadcast_dimensions=(0,)] qa
+    qc:f32[128,128] = slice[
+      limit_indices=(128, 133)
+      start_indices=(0, 5)
+      strides=None
+    ] pp
+    qd:f32[128,128] = mul qb qc
+    qe:f32[128,128] = add py qd
+    qf:f32[1,128] = slice[
+      limit_indices=(3, 128)
+      start_indices=(2, 0)
+      strides=None
+    ] po
+    qg:f32[128] = squeeze[dimensions=(0,)] qf
+    qh:f32[128,1] = broadcast_in_dim[broadcast_dimensions=(0,)] qg
+    qi:f32[128,128] = slice[
+      limit_indices=(128, 132)
+      start_indices=(0, 4)
+      strides=None
+    ] pp
+    qj:f32[128,128] = mul qh qi
+    qk:f32[128,128] = add qe qj
+    ql:f32[1,128] = slice[
+      limit_indices=(4, 128)
+      start_indices=(3, 0)
+      strides=None
+    ] po
+    qm:f32[128] = squeeze[dimensions=(0,)] ql
+    qn:f32[128,1] = broadcast_in_dim[broadcast_dimensions=(0,)] qm
+    qo:f32[128,128] = slice[
+      limit_indices=(128, 131)
+      start_indices=(0, 3)
+      strides=None
+    ] pp
+    qp:f32[128,128] = mul qn qo
+    qq:f32[128,128] = add qk qp
+    qr:f32[1,128] = slice[
+      limit_indices=(5, 128)
+      start_indices=(4, 0)
+      strides=None
+    ] po
+    qs:f32[128] = squeeze[dimensions=(0,)] qr
+    qt:f32[128,1] = broadcast_in_dim[broadcast_dimensions=(0,)] qs
+    qu:f32[128,128] = slice[
+      limit_indices=(128, 130)
+      start_indices=(0, 2)
+      strides=None
+    ] pp
+    qv:f32[128,128] = mul qt qu
+    qw:f32[128,128] = add qq qv
+    qx:f32[1,128] = slice[
+      limit_indices=(6, 128)
+      start_indices=(5, 0)
+      strides=None
+    ] po
+    qy:f32[128] = squeeze[dimensions=(0,)] qx
+    qz:f32[128,1] = broadcast_in_dim[broadcast_dimensions=(0,)] qy
+    ra:f32[128,128] = slice[
+      limit_indices=(128, 129)
+      start_indices=(0, 1)
+      strides=None
+    ] pp
+    rb:f32[128,128] = mul qz ra
+    rc:f32[128,128] = add qw rb
+    rd:f32[1,128] = slice[
+      limit_indices=(7, 128)
+      start_indices=(6, 0)
+      strides=None
+    ] po
+    re:f32[128] = squeeze[dimensions=(0,)] rd
+    rf:f32[128,1] = broadcast_in_dim[broadcast_dimensions=(0,)] re
+    rg:f32[128,128] = slice[
+      limit_indices=(128, 128)
+      start_indices=(0, 0)
+      strides=None
+    ] pp
+    rh:f32[128,128] = mul rf rg
+    ri:f32[128,128] = add rc rh
+    rj:f32[128,14] = slice[
+      limit_indices=(128, 14)
+      start_indices=(0, 0)
+      strides=None
+    ] ri
+    rk:f32[128,14] = jit[name=_roll_static jaxpr=_roll_static] rj
+    rl:f32[128,50] = slice[
+      limit_indices=(128, 64)
+      start_indices=(0, 14)
+      strides=None
+    ] ri
+    rm:f32[128,50] = jit[name=_roll_static jaxpr=_roll_static1] rl
+    rn:f32[128,50] = slice[
+      limit_indices=(128, 114)
+      start_indices=(0, 64)
+      strides=None
+    ] ri
+    ro:f32[128,50] = jit[name=_roll_static jaxpr=_roll_static2] rn
+    rp:f32[128,14] = slice[
+      limit_indices=(128, 128)
+      start_indices=(0, 114)
+      strides=None
+    ] ri
+    rq:f32[128,14] = jit[name=_roll_static jaxpr=_roll_static3] rp
+    rr:f32[128,128] = concatenate[dimension=1] rk rm ro rq
+    rs:f32[128,128] = broadcast_in_dim 0.0:f32[]
+    rt:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static4] rr
+    ru:f32[1,128] = slice[
+      limit_indices=(1, 128)
+      start_indices=(0, 0)
+      strides=None
+    ] cr
+    rv:f32[128] = squeeze[dimensions=(0,)] ru
+    rw:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] rv
+    rx:f32[128,128] = mul rt rw
+    ry:f32[128,128] = add rs rx
+    rz:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static5] rr
+    sa:f32[1,128] = slice[
+      limit_indices=(2, 128)
+      start_indices=(1, 0)
+      strides=None
+    ] cr
+    sb:f32[128] = squeeze[dimensions=(0,)] sa
+    sc:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] sb
+    sd:f32[128,128] = mul rz sc
+    se:f32[128,128] = add ry sd
+    sf:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static6] rr
+    sg:f32[1,128] = slice[
+      limit_indices=(3, 128)
+      start_indices=(2, 0)
+      strides=None
+    ] cr
+    sh:f32[128] = squeeze[dimensions=(0,)] sg
+    si:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] sh
+    sj:f32[128,128] = mul sf si
+    sk:f32[128,128] = add se sj
+    sl:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static7] rr
+    sm:f32[1,128] = slice[
+      limit_indices=(4, 128)
+      start_indices=(3, 0)
+      strides=None
+    ] cr
+    sn:f32[128] = squeeze[dimensions=(0,)] sm
+    so:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] sn
+    sp:f32[128,128] = mul sl so
+    sq:f32[128,128] = add sk sp
+    sr:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static8] rr
+    ss:f32[1,128] = slice[
+      limit_indices=(5, 128)
+      start_indices=(4, 0)
+      strides=None
+    ] cr
+    st:f32[128] = squeeze[dimensions=(0,)] ss
+    su:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] st
+    sv:f32[128,128] = mul sr su
+    sw:f32[128,128] = add sq sv
+    sx:f32[128,128] = jit[name=_roll_static jaxpr=_roll_static9] rr
+    sy:f32[1,128] = slice[
+      limit_indices=(6, 128)
+      start_indices=(5, 0)
+      strides=None
+    ] cr
+    sz:f32[128] = squeeze[dimensions=(0,)] sy
+    ta:f32[1,128] = broadcast_in_dim[broadcast_dimensions=(1,)] sz
+    tb:f32[128,128] = mul sx ta
+    tc:f32[128,128] = add sw tb
+  in (g, tc, en, eo) } in
+let _roll_static = { lambda ; td:f32[128,14]. let
+    te:f32[126,14] = slice[
+      limit_indices=(128, 14)
+      start_indices=(2, 0)
+      strides=(1, 1)
+    ] td
+    tf:f32[2,14] = slice[
+      limit_indices=(2, 14)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] td
+    tg:f32[128,14] = concatenate[dimension=0] te tf
+  in (tg,) } in
+let _roll_static1 = { lambda ; th:f32[128,50]. let
+    ti:f32[127,50] = slice[
+      limit_indices=(128, 50)
+      start_indices=(1, 0)
+      strides=(1, 1)
+    ] th
+    tj:f32[1,50] = slice[
+      limit_indices=(1, 50)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] th
+    tk:f32[128,50] = concatenate[dimension=0] ti tj
+  in (tk,) } in
+let _roll_static2 = { lambda ; tl:f32[128,50]. let
+    tm:f32[128,50] = slice[
+      limit_indices=(128, 50)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] tl
+    tn:f32[0,50] = slice[
+      limit_indices=(0, 50)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] tl
+    to:f32[128,50] = concatenate[dimension=0] tm tn
+  in (to,) } in
+let _roll_static3 = { lambda ; tp:f32[128,14]. let
+    tq:f32[1,14] = slice[
+      limit_indices=(128, 14)
+      start_indices=(127, 0)
+      strides=(1, 1)
+    ] tp
+    tr:f32[127,14] = slice[
+      limit_indices=(127, 14)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] tp
+    ts:f32[128,14] = concatenate[dimension=0] tq tr
+  in (ts,) } in
+let _roll_static4 = { lambda ; tt:f32[128,128]. let
+    tu:f32[126,128] = slice[
+      limit_indices=(128, 128)
+      start_indices=(2, 0)
+      strides=(1, 1)
+    ] tt
+    tv:f32[2,128] = slice[
+      limit_indices=(2, 128)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] tt
+    tw:f32[128,128] = concatenate[dimension=0] tu tv
+  in (tw,) } in
+let _roll_static5 = { lambda ; tx:f32[128,128]. let
+    ty:f32[127,128] = slice[
+      limit_indices=(128, 128)
+      start_indices=(1, 0)
+      strides=(1, 1)
+    ] tx
+    tz:f32[1,128] = slice[
+      limit_indices=(1, 128)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] tx
+    ua:f32[128,128] = concatenate[dimension=0] ty tz
+  in (ua,) } in
+let _roll_static6 = { lambda ; ub:f32[128,128]. let
+    uc:f32[128,128] = slice[
+      limit_indices=(128, 128)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] ub
+    ud:f32[0,128] = slice[
+      limit_indices=(0, 128)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] ub
+    ue:f32[128,128] = concatenate[dimension=0] uc ud
+  in (ue,) } in
+let _roll_static7 = { lambda ; uf:f32[128,128]. let
+    ug:f32[1,128] = slice[
+      limit_indices=(128, 128)
+      start_indices=(127, 0)
+      strides=(1, 1)
+    ] uf
+    uh:f32[127,128] = slice[
+      limit_indices=(127, 128)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] uf
+    ui:f32[128,128] = concatenate[dimension=0] ug uh
+  in (ui,) } in
+let _roll_static8 = { lambda ; uj:f32[128,128]. let
+    uk:f32[2,128] = slice[
+      limit_indices=(128, 128)
+      start_indices=(126, 0)
+      strides=(1, 1)
+    ] uj
+    ul:f32[126,128] = slice[
+      limit_indices=(126, 128)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] uj
+    um:f32[128,128] = concatenate[dimension=0] uk ul
+  in (um,) } in
+let _roll_static9 = { lambda ; un:f32[128,128]. let
+    uo:f32[3,128] = slice[
+      limit_indices=(128, 128)
+      start_indices=(125, 0)
+      strides=(1, 1)
+    ] un
+    up:f32[125,128] = slice[
+      limit_indices=(125, 128)
+      start_indices=(0, 0)
+      strides=(1, 1)
+    ] un
+    uq:f32[128,128] = concatenate[dimension=0] uo up
+  in (uq,) } in
+let solve_poisson = { lambda ; ur:f32[128,128] us:f32[65] ut:f32[]. let
+    uu:f32[128] = reduce_sum[axes=(1,) out_sharding=None] ur
+    uv:f32[] = convert_element_type[new_dtype=float32 weak_type=False] ut
+    uw:f32[128] = mul uu uv
+    ux:f32[128] = sub uw 1.0:f32[]
+    uy:c64[65] = jit[
+      name=fft
+      jaxpr={ lambda ; ux:f32[128]. let
+          uy:c64[65] = fft[fft_lengths=(128,) fft_type=2] ux
+        in (uy,) }
+    ] ux
+    uz:c64[65] = mul (-0-1j):c64[] uy
+    va:c64[65] = convert_element_type[new_dtype=complex64 weak_type=False] us
+    vb:c64[65] = mul uz va
+    vc:f32[128] = jit[name=fft jaxpr=fft] vb
+    vd:f32[65] = integer_pow[y=2] us
+    ve:c64[65] = convert_element_type[new_dtype=complex64 weak_type=False] vd
+    vf:c64[65] = mul uy ve
+    vg:f32[128] = jit[name=fft jaxpr=fft] vf
+  in (vc, ux, vg) } in
+let _where = { lambda ; vh:bool[128] vi:f32[128] vj:f32[]. let
+    vk:f32[] = convert_element_type[new_dtype=float32 weak_type=False] vj
+    vl:f32[128] = broadcast_in_dim vk
+    vm:f32[128] = select_n vh vl vi
+  in (vm,) } in
+let fft = { lambda ; vn:c64[65]. let
+    vo:f32[128] = fft[fft_lengths=(128,) fft_type=3] vn
+  in (vo,) } in
+{ lambda ; vp:f32[128] vq:f32[128] vr:f32[65] vs:i32[6] vt:f32[128] vu:f32[128] vv:f32[128,128]
+    vw:f32[128] vx:f32[] vy:i32[]. let
+    we:f32[128] wf:f32[128] wg:f32[65] wh:i32[6] vz:f32[128] wa:f32[128] wb:f32[128,128]
+      wi:f32[128] wc:f32[] wd:i32[] = jit[
+      name=run_chunk
+      jaxpr={ lambda wj:f32[128] wk:f32[65]; vp:f32[128] vq:f32[128] vr:f32[65] vs:i32[6]
+          vt:f32[128] vu:f32[128] vv:f32[128,128] vw:f32[128] vx:f32[] vy:i32[]. let
+          wl:i32[] wb:f32[128,128] vz:f32[128] wa:f32[128] = scan[
+            ft_in=((None, None), (None, None, None, None), ())
+            ft_out=((None, None, None, None), ())
+            jaxpr=jaxpr
+            length=3
+            reverse=False
+            unroll=1
+          ] wj wk 0:i32[] vv vt vu
+          wc:f32[] = add vx 0.15000000000000002:f32[]
+          wd:i32[] = add vy 3:i32[]
+        in (vp, vq, vr, vs, vz, wa, wb, vw, wc, wd) }
+    ] vp vq vr vs vt vu vv vw vx vy
+  in (we, wf, wg, wh, vz, wa, wb, wi, wc, wd) }

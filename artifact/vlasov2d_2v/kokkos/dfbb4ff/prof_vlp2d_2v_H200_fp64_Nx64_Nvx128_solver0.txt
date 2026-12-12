@@ -1,0 +1,82 @@
+ (Type)   Total Time, Call Count, Avg. Time per Call, %Total Time in Kernels, %Total Program Time
+-------------------------------------------------------------------------
+
+Regions: 
+
+- KokkosFFT::exec_plan[TPL_cufftExecZ2D]
+ (REGION)   0.004634 387 0.000012 0.451229 0.413892
+- KokkosFFT::create_plan[TPL_cufft]
+ (REGION)   0.003931 2 0.001966 0.382808 0.351132
+- KokkosFFT::exec_plan[TPL_cufftExecD2Z]
+ (REGION)   0.001736 129 0.000013 0.169046 0.155058
+- KokkosFFT::cleanup_plan[TPL_cufft]
+ (REGION)   0.000095 2 0.000048 0.009264 0.008497
+
+-------------------------------------------------------------------------
+Kernels: 
+
+- advect_x
+ (ParFor)   0.464506 256 0.001814 45.233896 41.490955
+- advect_y
+ (ParFor)   0.260765 256 0.001019 25.393464 23.292247
+- advect_vx
+ (ParFor)   0.159475 128 0.001246 15.529736 14.244707
+- advect_vy
+ (ParFor)   0.110879 128 0.000866 10.797460 9.904010
+- compute_rho
+ (ParFor)   0.024644 129 0.000191 2.399861 2.201281
+- Kokkos::View::initialization [rho_k]
+ (ParFor)   0.002213 1 0.002213 0.215503 0.197671
+- init_fn
+ (ParFor)   0.001475 1 0.001475 0.143646 0.131760
+- solve_poisson
+ (ParFor)   0.001186 129 0.000009 0.115506 0.105949
+- delta_rho
+ (ParFor)   0.001148 129 0.000009 0.111838 0.102584
+- Kokkos::View::initialization [fnp1] via memset
+ (ParFor)   0.000148 1 0.000148 0.014395 0.013204
+- Kokkos::View::initialization [fn] via memset
+ (ParFor)   0.000147 1 0.000147 0.014325 0.013140
+- Kokkos::View::initialization [f] via memset
+ (ParFor)   0.000145 1 0.000145 0.014116 0.012948
+- Kokkos::View::initialization [f0] via memset
+ (ParFor)   0.000030 2 0.000015 0.002925 0.002683
+- Kokkos::View::initialization [linspace] via memset
+ (ParFor)   0.000026 4 0.000006 0.002531 0.002321
+- Kokkos::View::initialization [rho] via memset
+ (ParFor)   0.000018 2 0.000009 0.001765 0.001619
+- Kokkos::View::initialization [phi] via memset
+ (ParFor)   0.000018 2 0.000009 0.001741 0.001597
+- Kokkos::View::initialization [freq] via memset
+ (ParFor)   0.000011 2 0.000006 0.001091 0.001001
+- Kokkos::View::initialization [inv_ksq] via memset
+ (ParFor)   0.000011 1 0.000011 0.001068 0.000980
+- Kokkos::View::initialization [Ex_k]
+ (ParFor)   0.000011 1 0.000011 0.001068 0.000980
+- Kokkos::View::initialization [phi_k]
+ (ParFor)   0.000009 1 0.000009 0.000882 0.000809
+- Kokkos::View::initialization [Ey_k]
+ (ParFor)   0.000008 1 0.000008 0.000766 0.000703
+- Kokkos::View::initialization [Ex] via memset
+ (ParFor)   0.000007 1 0.000007 0.000673 0.000618
+- Kokkos::View::initialization [delta_rho] via memset
+ (ParFor)   0.000007 1 0.000007 0.000673 0.000618
+- Kokkos::View::initialization [Ey] via memset
+ (ParFor)   0.000007 1 0.000007 0.000673 0.000618
+- Kokkos::View::initialization [linspace_mirror] via memset
+ (ParFor)   0.000003 4 0.000001 0.000302 0.000277
+- Kokkos::View::initialization [inv_ksq_mirror] via memset
+ (ParFor)   0.000001 1 0.000001 0.000093 0.000085
+- Kokkos::View::initialization [freq_mirror] via memset
+ (ParFor)   0.000000 2 0.000000 0.000000 0.000000
+
+-------------------------------------------------------------------------
+Summary:
+
+Total Execution Time (incl. Kokkos + non-Kokkos):                   1.11954 seconds
+Total Time in Kokkos kernels:                                       1.02690 seconds
+   -> Time outside Kokkos kernels:                                  0.09264 seconds
+   -> Percentage in Kokkos kernels:                                   91.73 %
+Total Calls to Kokkos Kernels:                                         1186
+
+-------------------------------------------------------------------------

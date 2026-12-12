@@ -1,0 +1,130 @@
+let heat_step_roll = { lambda ; a:f32[32,32,32] b:f32[]. let
+    c:f32[32,32,32] = jit[
+      name=_roll_static
+      jaxpr={ lambda ; a:f32[32,32,32]. let
+          d:f32[31,32,32] = slice[
+            limit_indices=(32, 32, 32)
+            start_indices=(1, 0, 0)
+            strides=(1, 1, 1)
+          ] a
+          e:f32[1,32,32] = slice[
+            limit_indices=(1, 32, 32)
+            start_indices=(0, 0, 0)
+            strides=(1, 1, 1)
+          ] a
+          c:f32[32,32,32] = concatenate[dimension=0] d e
+        in (c,) }
+    ] a
+    f:f32[32,32,32] = jit[
+      name=_roll_static
+      jaxpr={ lambda ; a:f32[32,32,32]. let
+          g:f32[1,32,32] = slice[
+            limit_indices=(32, 32, 32)
+            start_indices=(31, 0, 0)
+            strides=(1, 1, 1)
+          ] a
+          h:f32[31,32,32] = slice[
+            limit_indices=(31, 32, 32)
+            start_indices=(0, 0, 0)
+            strides=(1, 1, 1)
+          ] a
+          f:f32[32,32,32] = concatenate[dimension=0] g h
+        in (f,) }
+    ] a
+    i:f32[32,32,32] = jit[
+      name=_roll_static
+      jaxpr={ lambda ; a:f32[32,32,32]. let
+          j:f32[32,31,32] = slice[
+            limit_indices=(32, 32, 32)
+            start_indices=(0, 1, 0)
+            strides=(1, 1, 1)
+          ] a
+          k:f32[32,1,32] = slice[
+            limit_indices=(32, 1, 32)
+            start_indices=(0, 0, 0)
+            strides=(1, 1, 1)
+          ] a
+          i:f32[32,32,32] = concatenate[dimension=1] j k
+        in (i,) }
+    ] a
+    l:f32[32,32,32] = jit[
+      name=_roll_static
+      jaxpr={ lambda ; a:f32[32,32,32]. let
+          m:f32[32,1,32] = slice[
+            limit_indices=(32, 32, 32)
+            start_indices=(0, 31, 0)
+            strides=(1, 1, 1)
+          ] a
+          n:f32[32,31,32] = slice[
+            limit_indices=(32, 31, 32)
+            start_indices=(0, 0, 0)
+            strides=(1, 1, 1)
+          ] a
+          l:f32[32,32,32] = concatenate[dimension=1] m n
+        in (l,) }
+    ] a
+    o:f32[32,32,32] = jit[
+      name=_roll_static
+      jaxpr={ lambda ; a:f32[32,32,32]. let
+          p:f32[32,32,31] = slice[
+            limit_indices=(32, 32, 32)
+            start_indices=(0, 0, 1)
+            strides=(1, 1, 1)
+          ] a
+          q:f32[32,32,1] = slice[
+            limit_indices=(32, 32, 1)
+            start_indices=(0, 0, 0)
+            strides=(1, 1, 1)
+          ] a
+          o:f32[32,32,32] = concatenate[dimension=2] p q
+        in (o,) }
+    ] a
+    r:f32[32,32,32] = jit[
+      name=_roll_static
+      jaxpr={ lambda ; a:f32[32,32,32]. let
+          s:f32[32,32,1] = slice[
+            limit_indices=(32, 32, 32)
+            start_indices=(0, 0, 31)
+            strides=(1, 1, 1)
+          ] a
+          t:f32[32,32,31] = slice[
+            limit_indices=(32, 32, 31)
+            start_indices=(0, 0, 0)
+            strides=(1, 1, 1)
+          ] a
+          r:f32[32,32,32] = concatenate[dimension=2] s t
+        in (r,) }
+    ] a
+    u:f32[32,32,32] = add c f
+    v:f32[32,32,32] = add u i
+    w:f32[32,32,32] = add v l
+    x:f32[32,32,32] = add w o
+    y:f32[32,32,32] = add x r
+    z:f32[32,32,32] = mul 6.0:f32[] a
+    ba:f32[32,32,32] = sub y z
+    bb:f32[] = convert_element_type[new_dtype=float32 weak_type=False] b
+    bc:f32[32,32,32] = mul bb ba
+    bd:f32[32,32,32] = add a bc
+  in (bd,) } in
+{ lambda ; be:f32[32] bf:f32[32] bg:f32[32] bh:f32[32,32,32] bi:f32[] bj:i32[]. let
+    bk:f32[32] bl:f32[32] bm:f32[32] bn:f32[32,32,32] bo:f32[] bp:i32[] = jit[
+      name=run_chunk
+      jaxpr={ lambda bk:f32[32] bl:f32[32] bm:f32[32]; be:f32[32] bf:f32[32] bg:f32[32]
+          bh:f32[32,32,32] bi:f32[] bj:i32[]. let
+          bq:i32[] bn:f32[32,32,32] = scan[
+            ft_in=((), (None, None), ())
+            ft_out=((None, None), ())
+            jaxpr={ lambda ; br:i32[] bs:f32[32,32,32]. let
+                bt:i32[] = add br 1:i32[]
+                bu:f32[32,32,32] = jit[name=heat_step_roll jaxpr=heat_step_roll] bs
+                  0.0005187644602487694:f32[]
+              in (bt, bu) }
+            length=3
+            reverse=False
+            unroll=1
+          ] 0:i32[] bh
+          bo:f32[] = add bi 0.06:f32[]
+          bp:i32[] = add bj 3:i32[]
+        in (bk, bl, bm, bn, bo, bp) }
+    ] be bf bg bh bi bj
+  in (bk, bl, bm, bn, bo, bp) }
