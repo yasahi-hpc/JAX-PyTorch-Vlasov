@@ -118,7 +118,7 @@ run_kokkos_stream() {
 
   for fp in fp32 fp64; do
     for size in 20000000 40000000 80000000 160000000; do
-      ./simulations/stream/kokkos/src/stream_${fp} -size ${size}
+      env -u KOKKOS_TOOLS_LIBS ./simulations/stream/kokkos/src/stream_${fp} -size ${size}
       mv -f "stream_${fp}.txt" "stream_H200_${fp}_N${size}.txt"
       mv -f "stream_H200_${fp}_N${size}.txt" "${measure_sha_dir}/"
       rm -f -- *.dat # Do not use Kokkos-tools
@@ -126,14 +126,14 @@ run_kokkos_stream() {
       # Nsight profiling
       if [[ "$size" -eq 160000000 ]]; then
         run_nsys_profile "nsys_stream_${fp}_N${size}" \
-          ./simulations/stream/kokkos/src/stream_${fp} -size ${size} --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
+          env -u KOKKOS_TOOLS_LIBS ./simulations/stream/kokkos/src/stream_${fp} -size ${size} --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
         #mv -f "nsys_stream_${fp}_N${size}.nsys-rep" "${measure_sha_dir}/"
         mv -f "nsys_stats_stream_${fp}_N${size}.txt" "${measure_sha_dir}/"
         rm -f -- *.dat # Do not use Kokkos-tools
 
         # Ncu profiling
         run_ncu_profile "ncu_stream_${fp}_N${size}" 'regex:.*(cuda_parallel_launch_local_memory).*' 5 20 \
-          ./simulations/stream/kokkos/src/stream_${fp} -size ${size} --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
+          env -u KOKKOS_TOOLS_LIBS ./simulations/stream/kokkos/src/stream_${fp} -size ${size} --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
         #mv -f "ncu_stream_${fp}_N${size}.ncu-rep" "${measure_sha_dir}/"
         mv -f "ncu_stats_stream_${fp}_N${size}.txt" "${measure_sha_dir}/"
         rm -f -- *.dat # Do not use Kokkos-tools
@@ -147,7 +147,7 @@ run_kokkos_heat3d() {
 
   for fp in fp32 fp64; do
     for nx in 32 64 128 256 512; do
-      ./simulations/heat3d/kokkos/src/heat3d_${fp} -nx $nx -nbiter 1000 -diag_steps 2000 -dt 0.02
+      env -u KOKKOS_TOOLS_LIBS ./simulations/heat3d/kokkos/src/heat3d_${fp} -nx $nx -nbiter 1000 -diag_steps 2000 -dt 0.02
       mv -f "heat3d_${fp}.txt" "heat3d_H200_${fp}_N${nx}.txt"
       mv -f "heat3d_H200_${fp}_N${nx}.txt" "${measure_sha_dir}/"
       rm -f -- *.dat # Do not use Kokkos-tools
@@ -155,14 +155,14 @@ run_kokkos_heat3d() {
       # Nsight profiling
       if [[ "$nx" -eq 512 ]]; then
         run_nsys_profile "nsys_heat3d_${fp}_N${nx}" \
-          ./simulations/heat3d/kokkos/src/heat3d_${fp} -nx $nx -nbiter 1000 -diag_steps 2000 -dt 0.02 --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
+          env -u KOKKOS_TOOLS_LIBS ./simulations/heat3d/kokkos/src/heat3d_${fp} -nx $nx -nbiter 1000 -diag_steps 2000 -dt 0.02 --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
         #mv -f "nsys_heat3d_${fp}_N${nx}.nsys-rep" "${measure_sha_dir}/"
         mv -f "nsys_stats_heat3d_${fp}_N${nx}.txt" "${measure_sha_dir}/"
         rm -f -- *.dat # Do not use Kokkos-tools
 
         # Ncu profiling
         run_ncu_profile "ncu_heat3d_${fp}_N${nx}" 'regex:.*(cuda_parallel_launch_local_memory).*' 5 20 \
-          ./simulations/heat3d/kokkos/src/heat3d_${fp} -nx $nx -nbiter 1000 -diag_steps 2000 -dt 0.02 --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
+          env -u KOKKOS_TOOLS_LIBS ./simulations/heat3d/kokkos/src/heat3d_${fp} -nx $nx -nbiter 1000 -diag_steps 2000 -dt 0.02 --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
         #mv -f "ncu_heat3d_${fp}_N${nx}.ncu-rep" "${measure_sha_dir}/"
         mv -f "ncu_stats_heat3d_${fp}_N${nx}.txt" "${measure_sha_dir}/"
         rm -f -- *.dat # Do not use Kokkos-tools
@@ -177,10 +177,15 @@ run_kokkos_vlp1d() {
   for fp in fp32 fp64; do
     for n in 128 256 512 1024 2048 4096; do
       for solver in 0 1; do
-        ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver
+        env -u KOKKOS_TOOLS_LIBS ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver
         mv -f "vlp1d_1v_${fp}.txt" "vlp1d_1v_H200_${fp}_N${n}_solver${solver}.txt"
         cp "vlp1d_1v_H200_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
 
+        # Kernel-timer run, for prof_*.txt only: the tool fences every kernel,
+        # so the timed run above is made without it (env -u KOKKOS_TOOLS_LIBS)
+        rm -f -- *.dat
+        ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver
+        rm -f -- "vlp1d_1v_${fp}.txt"
         ${KOKKOS_TOOLS_DIR}/../bin/kp_reader *.dat > prof_vlp1d_1v_H200_${fp}_N${n}_solver${solver}.txt
         mv -f "prof_vlp1d_1v_H200_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
         rm -f -- *.dat
@@ -188,14 +193,14 @@ run_kokkos_vlp1d() {
         # Nsight profiling
         if [[ "$n" -eq 4096 ]]; then
           run_nsys_profile "nsys_vlp1d_1v_${fp}_N${n}_solver${solver}" \
-            ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
+            env -u KOKKOS_TOOLS_LIBS ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
           #mv -f "nsys_vlp1d_1v_${fp}_N${n}_solver${solver}.nsys-rep" "${measure_sha_dir}/"
           mv -f "nsys_stats_vlp1d_1v_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
           rm -f -- *.dat
 
           # Ncu profiling
           run_ncu_profile "ncu_vlp1d_1v_${fp}_N${n}_solver${solver}" 'regex:.*(cuda_parallel_launch_local_memory|vector_fft).*' 5 20 \
-            ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
+            env -u KOKKOS_TOOLS_LIBS ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
           #mv -f "ncu_vlp1d_1v_${fp}_N${n}_solver${solver}.ncu-rep" "${measure_sha_dir}/"
           mv -f "ncu_stats_vlp1d_1v_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
           rm -f -- *.dat
@@ -212,10 +217,15 @@ run_kokkos_vlp2d() {
     for problem_size in "${problem_sizes[@]}"; do
       for solver in 0 1; do
         read -r nx nvx <<< "${problem_size}"
-        ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver
+        env -u KOKKOS_TOOLS_LIBS ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver
         mv -f "vlp2d_2v_${fp}.txt" "vlp2d_2v_H200_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt"
         mv -f "vlp2d_2v_H200_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
 
+        # Kernel-timer run, for prof_*.txt only: the tool fences every kernel,
+        # so the timed run above is made without it (env -u KOKKOS_TOOLS_LIBS)
+        rm -f -- *.dat
+        ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver
+        rm -f -- "vlp2d_2v_${fp}.txt"
         ${KOKKOS_TOOLS_DIR}/../bin/kp_reader *.dat > prof_vlp2d_2v_H200_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt
         mv -f "prof_vlp2d_2v_H200_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
         rm -f -- *.dat
@@ -223,14 +233,14 @@ run_kokkos_vlp2d() {
         # Nsight profiling
         if [[ "$nx" -eq 128 ]]; then
           run_nsys_profile "nsys_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}" \
-            ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
+            env -u KOKKOS_TOOLS_LIBS ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
           #mv -f "nsys_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.nsys-rep" "${measure_sha_dir}/"
           mv -f "nsys_stats_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
           rm -f -- *.dat
 
           # Ncu profiling
           run_ncu_profile "ncu_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}" 'regex:.*(cuda_parallel_launch_local_memory|vector_fft).*' 5 20 \
-            ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
+            env -u KOKKOS_TOOLS_LIBS ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver --kokkos-tools-libs=${KOKKOS_TOOLS_CONNECTOR}
           #mv -f "ncu_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.ncu-rep" "${measure_sha_dir}/"
           mv -f "ncu_stats_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
           rm -f -- *.dat
@@ -320,20 +330,20 @@ run_jax_heat3d() {
   for fp in float32 float64; do
     for nx in 32 64 128 256 512; do
       for solver in 0 1 2; do
-        python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -solver $solver -dt 0.02
+        python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -solver $solver -dt 0.02 -nrepeats 5
         mv -f "heat3d_${fp}.txt" "heat3d_H200_${fp}_N${nx}_solver${solver}.txt"
         mv -f "heat3d_H200_${fp}_N${nx}_solver${solver}.txt" "${measure_sha_dir}/"
 
         if [[ "$nx" -eq 512 ]]; then
           # Nsight profiling
           run_nsys_profile "nsys_heat3d_${fp}_N${nx}_solver${solver}" \
-            python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -solver $solver -dt 0.02
+            python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -solver $solver -dt 0.02 -nrepeats 1
           #mv -f "nsys_heat3d_${fp}_N${nx}_solver${solver}.nsys-rep" "${measure_sha_dir}/"
           mv -f "nsys_stats_heat3d_${fp}_N${nx}_solver${solver}.txt" "${measure_sha_dir}/"
 
           # Ncu profiling
           run_ncu_profile "ncu_heat3d_${fp}_N${nx}_solver${solver}" 'regex:.*(wrapped|fusion).*' 10 40 \
-            python heat3d.py -nx $nx -dtype $fp -nbiter 10 -diag_steps 20 -solver $solver -dt 0.02
+            python heat3d.py -nx $nx -dtype $fp -nbiter 10 -diag_steps 20 -solver $solver -dt 0.02 -nrepeats 1
           #mv -f "ncu_heat3d_${fp}_N${nx}_solver${solver}.ncu-rep" "${measure_sha_dir}/"
           mv -f "ncu_stats_heat3d_${fp}_N${nx}_solver${solver}.txt" "${measure_sha_dir}/"
         fi
@@ -350,20 +360,20 @@ run_jax_vlp1d() {
   for fp in float32 float64; do
     for n in 128 256 512 1024 2048 4096; do
       for solver in 0 1 2; do
-        python vlasov1D1V.py -nx $n -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver
+        python vlasov1D1V.py -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 5
         mv -f "vlp1d_1v_${fp}.txt" "vlp1d_1v_H200_${fp}_N${n}_solver${solver}.txt"
         mv -f "vlp1d_1v_H200_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
 
         # Nsight profiling
         if [[ "$n" -eq 4096 ]]; then
           run_nsys_profile "nsys_vlp1d_1v_${fp}_N${n}_solver${solver}" \
-            python vlasov1D1V.py -nx $n -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver
+            python vlasov1D1V.py -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 1
           #mv -f "nsys_vlp1d_1v_${fp}_N${n}_solver${solver}.nsys-rep" "${measure_sha_dir}/"
           mv -f "nsys_stats_vlp1d_1v_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
 
           # Ncu profiling
           run_ncu_profile "ncu_vlp1d_1v_${fp}_N${n}_solver${solver}" 'regex:.*(fusion|transpose).*' 10 40 \
-            python vlasov1D1V.py -nx $n -dtype $fp -nx $n -nv $n -nbiter 10 -diag_steps 20 -physics_mode -solver $solver
+            python vlasov1D1V.py -dtype $fp -nx $n -nv $n -nbiter 10 -diag_steps 20 -physics_mode -solver $solver -nrepeats 1
           #mv -f "ncu_vlp1d_1v_${fp}_N${n}_solver${solver}.ncu-rep" "${measure_sha_dir}/"
           mv -f "ncu_stats_vlp1d_1v_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
         fi
@@ -381,20 +391,20 @@ run_jax_vlp2d() {
     for problem_size in "${problem_sizes[@]}"; do
       for solver in 0 1 2; do
         read -r nx nvx <<< "${problem_size}"
-        python vlasov2D2V.py -nx $nx -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver
+        python vlasov2D2V.py -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 5
         mv -f "vlp2d_2v_${fp}.txt" "vlp2d_2v_H200_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt"
         mv -f "vlp2d_2v_H200_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
 
         # Nsight profiling
         if [[ "$nx" -eq 128 ]]; then
           run_nsys_profile "nsys_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}" \
-            python vlasov2D2V.py -nx $nx -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver
+            python vlasov2D2V.py -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 1
           #mv -f "nsys_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.nsys-rep" "${measure_sha_dir}/"
           mv -f "nsys_stats_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
 
           # Ncu profiling
           run_ncu_profile "ncu_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}" 'regex:.*(fusion|transpose).*' 10 40 \
-            python vlasov2D2V.py -nx $nx -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 10 -diag_steps 20 -physics_mode -solver $solver
+            python vlasov2D2V.py -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 10 -diag_steps 20 -physics_mode -solver $solver -nrepeats 1
           #mv -f "ncu_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.ncu-rep" "${measure_sha_dir}/"
           mv -f "ncu_stats_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
         fi
@@ -453,13 +463,13 @@ run_torch_stream() {
       if [[ "$size" -eq 160000000 ]]; then
         # Nsight profiling
         run_nsys_profile "nsys_stream_${fp}_N${size}" \
-          python stream.py --size $size --dtype $fp
+          python stream.py --size $size --dtype $fp --memory_steps 0
         #mv -f "nsys_stream_${fp}_N${size}.nsys-rep" "${measure_sha_dir}/"
         mv -f "nsys_stats_stream_${fp}_N${size}.txt" "${measure_sha_dir}/"
 
         # Ncu profiling
         run_ncu_profile "ncu_stream_${fp}_N${size}" 'regex:.*(vectorized_elementwise_kernel).*' 5 20 \
-          python stream.py --size $size --dtype $fp
+          python stream.py --size $size --dtype $fp --memory_steps 0
         #mv -f "ncu_stream_${fp}_N${size}.ncu-rep" "${measure_sha_dir}/"
         mv -f "ncu_stats_stream_${fp}_N${size}.txt" "${measure_sha_dir}/"
       fi
@@ -473,7 +483,7 @@ run_torch_heat3d() {
 
   for fp in float32 float64; do
     for nx in 32 64 128 256 512; do
-      python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -dt 0.02
+      python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -dt 0.02 -nrepeats 5 -warmup_steps 20
       mv -f "heat3d_${fp}.txt" "heat3d_H200_${fp}_N${nx}.txt"
       mv -f "heat3d_${fp}_memory.txt" "heat3d_H200_${fp}_N${nx}_memory.txt"
       mv -f "heat3d_H200_${fp}_N${nx}.txt" "${measure_sha_dir}/"
@@ -482,13 +492,13 @@ run_torch_heat3d() {
       if [[ "$nx" -eq 512 ]]; then
         # Nsight profiling
         run_nsys_profile "nsys_heat3d_${fp}_N${nx}" \
-          python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -dt 0.02
+          python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -dt 0.02 -nrepeats 1 -memory_steps 0
         #mv -f "nsys_heat3d_${fp}_N${nx}.nsys-rep" "${measure_sha_dir}/"
         mv -f "nsys_stats_heat3d_${fp}_N${nx}.txt" "${measure_sha_dir}/"
 
         # Ncu profiling
         run_ncu_profile "ncu_heat3d_${fp}_N${nx}" 'regex:.*(elementwise_kernel|roll_cuda_kernel|triton).*' 10 40 \
-          python heat3d.py -nx $nx -dtype $fp -nbiter 10 -diag_steps 20 -dt 0.02
+          python heat3d.py -nx $nx -dtype $fp -nbiter 10 -diag_steps 20 -dt 0.02 -nrepeats 1 -memory_steps 0
         #mv -f "ncu_heat3d_${fp}_N${nx}.ncu-rep" "${measure_sha_dir}/"
         mv -f "ncu_stats_heat3d_${fp}_N${nx}.txt" "${measure_sha_dir}/"
       fi
@@ -503,7 +513,7 @@ run_torch_vlp1d() {
   for fp in float32 float64; do
     for n in 128 256 512 1024 2048 4096; do
       for solver in 0 1 2; do
-        python vlasov1D1V.py -nx $n -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver
+        python vlasov1D1V.py -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 5 -warmup_steps 20
         mv -f "vlp1d_1v_${fp}.txt" "vlp1d_1v_H200_${fp}_N${n}_solver${solver}.txt"
         mv -f "vlp1d_1v_${fp}_memory.txt" "vlp1d_1v_H200_${fp}_N${n}_solver${solver}_memory.txt"
         mv -f "vlp1d_1v_H200_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
@@ -512,13 +522,13 @@ run_torch_vlp1d() {
         if [[ "$n" -eq 4096 ]]; then
           # Nsight profiling
           run_nsys_profile "nsys_vlp1d_1v_${fp}_N${n}_solver${solver}" \
-            python vlasov1D1V.py -nx $n -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver
+            python vlasov1D1V.py -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 1 -memory_steps 0
           #mv -f "nsys_vlp1d_1v_${fp}_N${n}_solver${solver}.nsys-rep" "${measure_sha_dir}/"
           mv -f "nsys_stats_vlp1d_1v_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
 
           # Ncu profiling
           run_ncu_profile "ncu_vlp1d_1v_${fp}_N${n}_solver${solver}" 'regex:.*(elementwise_kernel|reduce_kernel|triton|CatArrayBatchedCopy).*' 10 40 \
-            python vlasov1D1V.py -nx $n -dtype $fp -nx $n -nv $n -nbiter 10 -diag_steps 20 -physics_mode -solver $solver
+            python vlasov1D1V.py -dtype $fp -nx $n -nv $n -nbiter 10 -diag_steps 20 -physics_mode -solver $solver -nrepeats 1 -memory_steps 0
           #mv -f "ncu_vlp1d_1v_${fp}_N${n}_solver${solver}.ncu-rep" "${measure_sha_dir}/"
           mv -f "ncu_stats_vlp1d_1v_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
         fi
@@ -535,7 +545,7 @@ run_torch_vlp2d() {
     for problem_size in "${problem_sizes[@]}"; do
       for solver in 0 1 2; do
         read -r nx nvx <<< "${problem_size}"
-        python vlasov2D2V.py -nx $nx -ny $nx -nvx $nvx -nvy $nvx -dtype $fp -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver
+        python vlasov2D2V.py -nx $nx -ny $nx -nvx $nvx -nvy $nvx -dtype $fp -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 5 -warmup_steps 20
         mv -f "vlp2d_2v_${fp}.txt" "vlp2d_2v_H200_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt"
         mv -f "vlp2d_2v_${fp}_memory.txt" "vlp2d_2v_H200_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}_memory.txt"
         mv -f "vlp2d_2v_H200_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
@@ -544,13 +554,13 @@ run_torch_vlp2d() {
         if [[ "$nx" -eq 128 ]]; then
           # Nsight profiling
           run_nsys_profile "nsys_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}" \
-            python vlasov2D2V.py -nx $nx -ny $nx -nvx $nvx -nvy $nvx -dtype $fp -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver
+            python vlasov2D2V.py -nx $nx -ny $nx -nvx $nvx -nvy $nvx -dtype $fp -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 1 -memory_steps 0
           #mv -f "nsys_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.nsys-rep" "${measure_sha_dir}/"
           mv -f "nsys_stats_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
 
           # Ncu profiling
           run_ncu_profile "ncu_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}" 'regex:.*(elementwise_kernel|reduce_kernel|triton|CatArrayBatchedCopy).*' 10 40 \
-            python vlasov2D2V.py -nx $nx -ny $nx -nvx $nvx -nvy $nvx -dtype $fp -nbiter 10 -diag_steps 20 -physics_mode -solver $solver
+            python vlasov2D2V.py -nx $nx -ny $nx -nvx $nvx -nvy $nvx -dtype $fp -nbiter 10 -diag_steps 20 -physics_mode -solver $solver -nrepeats 1 -memory_steps 0
           #mv -f "ncu_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.ncu-rep" "${measure_sha_dir}/"
           mv -f "ncu_stats_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
         fi

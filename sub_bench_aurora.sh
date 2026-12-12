@@ -2,9 +2,9 @@
 #PBS -N AFFINITY
 #PBS -l select=1
 #PBS -l place=scatter
-#PBS -l walltime=0:60:00
+#PBS -l walltime=2:00:00
 #PBS -l filesystems=flare
-#PBS -q debug
+#PBS -q capacity
 #PBS -A kokkos_math
 
 FORCE_RUN_BENCHMARKS=1
@@ -33,6 +33,10 @@ done
 cd ${PBS_O_WORKDIR}
 ROOT_DIR=${PBS_O_WORKDIR}
 GIT_SHA7=$(git -C "${ROOT_DIR}" rev-parse --short=7 HEAD)
+
+# One PVC stack per device for every backend (Kokkos, PyTorch, JAX): the PP
+# peak (1638.4 GB/s) is one stack. Valid values: FLAT, COMPOSITE, COMBINED.
+export ZE_FLAT_DEVICE_HIERARCHY=FLAT
 
 run_benchmark() {
   local benchmark_name="$1"
@@ -82,14 +86,14 @@ run_kokkos_stream() {
 
   for fp in fp32 fp64; do
     for size in 20000000 40000000 80000000 160000000; do
-      ./simulations/stream/kokkos/src/stream_${fp} -size ${size}
+      env -u KOKKOS_TOOLS_LIBS ./simulations/stream/kokkos/src/stream_${fp} -size ${size}
       mv -f "stream_${fp}.txt" "stream_PVC_${fp}_N${size}.txt"
       mv -f "stream_PVC_${fp}_N${size}.txt" "${measure_sha_dir}/"
       rm -f -- *.dat # Do not use Kokkos-tools
 
       # Using iprof to profile the stream benchmark
       run_iprof_profile "iprof_stream_${fp}_N${size}" \
-        ./simulations/stream/kokkos/src/stream_${fp} -size ${size}
+        env -u KOKKOS_TOOLS_LIBS ./simulations/stream/kokkos/src/stream_${fp} -size ${size}
       mv -f "iprof_stats_stream_${fp}_N${size}.txt" "${measure_sha_dir}/"
     done
   done
@@ -100,14 +104,14 @@ run_kokkos_heat3d() {
 
   for fp in fp32 fp64; do
     for nx in 32 64 128 256 512; do
-      ./simulations/heat3d/kokkos/src/heat3d_${fp} -nx $nx -nbiter 1000 -diag_steps 2000 -dt 0.02
+      env -u KOKKOS_TOOLS_LIBS ./simulations/heat3d/kokkos/src/heat3d_${fp} -nx $nx -nbiter 1000 -diag_steps 2000 -dt 0.02
       mv -f "heat3d_${fp}.txt" "heat3d_PVC_${fp}_N${nx}.txt"
       mv -f "heat3d_PVC_${fp}_N${nx}.txt" "${measure_sha_dir}/"
       rm -f -- *.dat # Do not use Kokkos-tools
 
       # Using iprof to profile the heat3d benchmark
       run_iprof_profile "iprof_heat3d_${fp}_N${nx}" \
-        ./simulations/heat3d/kokkos/src/heat3d_${fp} -nx $nx -nbiter 1000 -diag_steps 2000 -dt 0.02
+        env -u KOKKOS_TOOLS_LIBS ./simulations/heat3d/kokkos/src/heat3d_${fp} -nx $nx -nbiter 1000 -diag_steps 2000 -dt 0.02
       mv -f "iprof_stats_heat3d_${fp}_N${nx}.txt" "${measure_sha_dir}/"
     done
   done
@@ -119,17 +123,22 @@ run_kokkos_vlp1d() {
   for fp in fp32 fp64; do
     for n in 128 256 512 1024 2048 4096; do
       for solver in 0 1; do
-        ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver
+        env -u KOKKOS_TOOLS_LIBS ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver
         mv -f "vlp1d_1v_${fp}.txt" "vlp1d_1v_PVC_${fp}_N${n}_solver${solver}.txt"
         cp "vlp1d_1v_PVC_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
 
+        # Kernel-timer run, for prof_*.txt only: the tool fences every kernel,
+        # so the timed run above is made without it (env -u KOKKOS_TOOLS_LIBS)
+        rm -f -- *.dat
+        ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver
+        rm -f -- "vlp1d_1v_${fp}.txt"
         ${KOKKOS_TOOLS_DIR}/../bin/kp_reader *.dat > prof_vlp1d_1v_PVC_${fp}_N${n}_solver${solver}.txt
         mv -f "prof_vlp1d_1v_PVC_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
         rm -f -- *.dat
 
         # Using iprof to profile the vlp1d_1v benchmark
         run_iprof_profile "iprof_vlp1d_1v_${fp}_N${n}_solver${solver}" \
-          ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver
+          env -u KOKKOS_TOOLS_LIBS ./simulations/vlasov1d_1v/kokkos/src/vlp1d_1v_${fp} -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -solver_type $solver
         mv -f "iprof_stats_vlp1d_1v_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
       done
     done
@@ -143,17 +152,22 @@ run_kokkos_vlp2d() {
     for problem_size in "${problem_sizes[@]}"; do
       for solver in 0 1; do
         read -r nx nvx <<< "${problem_size}"
-        ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver
+        env -u KOKKOS_TOOLS_LIBS ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver
         mv -f "vlp2d_2v_${fp}.txt" "vlp2d_2v_PVC_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt"
         mv -f "vlp2d_2v_PVC_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
 
+        # Kernel-timer run, for prof_*.txt only: the tool fences every kernel,
+        # so the timed run above is made without it (env -u KOKKOS_TOOLS_LIBS)
+        rm -f -- *.dat
+        ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver
+        rm -f -- "vlp2d_2v_${fp}.txt"
         ${KOKKOS_TOOLS_DIR}/../bin/kp_reader *.dat > prof_vlp2d_2v_PVC_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt
         mv -f "prof_vlp2d_2v_PVC_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
         rm -f -- *.dat
 
         # Using iprof to profile the vlp2d_2v benchmark
         run_iprof_profile "iprof_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}" \
-          ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver
+          env -u KOKKOS_TOOLS_LIBS ./simulations/vlasov2d_2v/kokkos/src/vlp2d_2v_${fp} -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -solver_type $solver
         mv -f "iprof_stats_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
       done
     done
@@ -161,7 +175,12 @@ run_kokkos_vlp2d() {
 }
 
 run_kokkos_benchmarks() {
-  module load cmake thapi
+  module purge
+  module load oneapi/release/2026.1.0
+  module load mpich/prd/5.0.0.aurora_test.87e2045
+  module load pti-gpu/0.17.0
+  module load cmake
+  module load thapi
   cmake -B build_gpu -DCMAKE_CXX_COMPILER=icpx \
         -DCMAKE_BUILD_TYPE=Release \
         -DKokkos_ENABLE_SYCL=ON \
@@ -179,7 +198,7 @@ run_kokkos_benchmarks() {
   export KOKKOS_TOOLS_LIBS=${KOKKOS_TOOLS_DIR}/libkp_kernel_timer.so
   export PATH=${PATH}:${KOKKOS_TOOLS_DIR}
   export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${KOKKOS_TOOLS_DIR}
-  export ZE_FLAT_DEVICE_HIERARCHY=FLATs
+  export ZE_FLAT_DEVICE_HIERARCHY=FLAT
 
   run_benchmark "stream" "Kokkos" \
     "${ROOT_DIR}/measurements/stream/kokkos" \
@@ -214,6 +233,18 @@ run_jax_stream() {
       python stream.py --size $size --dtype $fp
       mv -f "stream_${fp}.txt" "stream_PVC_${fp}_N${size}.txt"
       mv -f "stream_PVC_${fp}_N${size}.txt" "${measure_sha_dir}/"
+      if [[ -f "stream_${fp}_memory.txt" ]]; then   # absent on XPU (no memory_summary)
+        mv -f "stream_${fp}_memory.txt" "${measure_sha_dir}/stream_PVC_${fp}_N${size}_memory.txt"
+      fi
+
+      # iprof (timed-protocol step count; single pass, no memory pass)
+      # jax env is incompatible with thapi
+      #if [[ "$size" -eq 160000000 ]]; then
+      #  run_iprof_profile "iprof_stream_${fp}_N${size}" \
+      #    python stream.py --size $size --dtype $fp
+      #  mv -f "iprof_stats_stream_${fp}_N${size}.txt" "${measure_sha_dir}/"
+      #  rm -f -- "stream_${fp}.txt" "stream_${fp}_memory.txt"
+      #fi
     done
     mv -f jaxpr_dump "${measure_sha_dir}/stream_PVC_${fp}_jaxpr_dump"
     mv -f hlo_dump "${measure_sha_dir}/stream_PVC_${fp}_hlo_dump"
@@ -230,9 +261,18 @@ run_jax_heat3d() {
         if [[ "$fp" == "float64" && "$solver" -eq 2 ]]; then
           continue
         fi
-        python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -solver $solver  -dt 0.02
+        python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -solver $solver  -dt 0.02 -nrepeats 5
         mv -f "heat3d_${fp}.txt" "heat3d_PVC_${fp}_N${nx}_solver${solver}.txt"
         mv -f "heat3d_PVC_${fp}_N${nx}_solver${solver}.txt" "${measure_sha_dir}/"
+
+        # iprof (timed-protocol step count; single pass, no memory pass)
+	# jax env is incompatible with thapi
+        #if [[ "$nx" -eq 512 ]]; then
+        #  run_iprof_profile "iprof_heat3d_${fp}_N${nx}_solver${solver}" \
+        #    python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -solver $solver -dt 0.02 -nrepeats 1
+        #  mv -f "iprof_stats_heat3d_${fp}_N${nx}_solver${solver}.txt" "${measure_sha_dir}/"
+        #  rm -f -- "heat3d_${fp}.txt"
+        #fi
       done
     done
     mv -f jaxpr_dump "${measure_sha_dir}/heat3d_PVC_${fp}_jaxpr_dump"
@@ -246,9 +286,21 @@ run_jax_vlp1d() {
   for fp in float32 float64; do
     for n in 128 256 512 1024 2048 4096; do
       for solver in 0 1 2; do
-        python vlasov1D1V.py -nx $n -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver
+        python vlasov1D1V.py -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 5
         mv -f "vlp1d_1v_${fp}.txt" "vlp1d_1v_PVC_${fp}_N${n}_solver${solver}.txt"
         mv -f "vlp1d_1v_PVC_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
+        if [[ -f "vlp1d_1v_${fp}_memory.txt" ]]; then   # absent on XPU (no memory_summary)
+          mv -f "vlp1d_1v_${fp}_memory.txt" "${measure_sha_dir}/vlp1d_1v_PVC_${fp}_N${n}_solver${solver}_memory.txt"
+        fi
+
+        # iprof (timed-protocol step count; single pass, no memory pass)
+	# jax env is incompatible with thapi
+        #if [[ "$n" -eq 4096 ]]; then
+        #  run_iprof_profile "iprof_vlp1d_1v_${fp}_N${n}_solver${solver}" \
+        #    python vlasov1D1V.py -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 1
+        #  mv -f "iprof_stats_vlp1d_1v_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
+        #  rm -f -- "vlp1d_1v_${fp}.txt" "vlp1d_1v_${fp}_memory.txt"
+        #fi
       done
     done
     mv -f jaxpr_dump "${measure_sha_dir}/vlp1d_1v_PVC_${fp}_jaxpr_dump"
@@ -263,9 +315,21 @@ run_jax_vlp2d() {
     for problem_size in "${problem_sizes[@]}"; do
       for solver in 0 1 2; do
         read -r nx nvx <<< "${problem_size}"
-        python vlasov2D2V.py -nx $nx -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver
+        python vlasov2D2V.py -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 5
         mv -f "vlp2d_2v_${fp}.txt" "vlp2d_2v_PVC_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt"
         mv -f "vlp2d_2v_PVC_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
+        if [[ -f "vlp2d_2v_${fp}_memory.txt" ]]; then   # absent on XPU (no memory_summary)
+          mv -f "vlp2d_2v_${fp}_memory.txt" "${measure_sha_dir}/vlp2d_2v_PVC_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}_memory.txt"
+        fi
+
+        # iprof (timed-protocol step count; single pass, no memory pass)
+	# jax env is incompatible with thapi
+        #if [[ "$nx" -eq 128 ]]; then
+        #  run_iprof_profile "iprof_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}" \
+        #    python vlasov2D2V.py -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 1
+        #  mv -f "iprof_stats_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
+        #  rm -f -- "vlp2d_2v_${fp}.txt" "vlp2d_2v_${fp}_memory.txt"
+        #fi
       done
     done
     mv -f jaxpr_dump "${measure_sha_dir}/vlp2d_2v_PVC_${fp}_jaxpr_dump"
@@ -279,8 +343,7 @@ run_jax_benchmarks() {
   echo "######################"
 
   module purge
-  module load frameworks
-  source /home/yasahi/develop/Paper/practice-python/jax_env/bin/activate
+  source ~/.venvs/jax_env/bin/activate
 
   run_benchmark "stream" "jax" \
     "${ROOT_DIR}/measurements/stream/jax" \
@@ -315,6 +378,17 @@ run_torch_stream() {
       python stream.py --size $size --dtype $fp
       mv -f "stream_${fp}.txt" "stream_PVC_${fp}_N${size}.txt"
       mv -f "stream_PVC_${fp}_N${size}.txt" "${measure_sha_dir}/"
+      if [[ -f "stream_${fp}_memory.txt" ]]; then   # absent on XPU (no memory_summary)
+        mv -f "stream_${fp}_memory.txt" "${measure_sha_dir}/stream_PVC_${fp}_N${size}_memory.txt"
+      fi
+
+      # iprof (timed-protocol step count; single pass, no memory pass)
+      if [[ "$size" -eq 160000000 ]]; then
+        run_iprof_profile "iprof_stream_${fp}_N${size}" \
+          python stream.py --size $size --dtype $fp --memory_steps 0
+        mv -f "iprof_stats_stream_${fp}_N${size}.txt" "${measure_sha_dir}/"
+        rm -f -- "stream_${fp}.txt" "stream_${fp}_memory.txt"
+      fi
     done
     mv -f dynamo_graphs "${measure_sha_dir}/stream_PVC_${fp}_dynamo_graphs"
   done
@@ -325,9 +399,20 @@ run_torch_heat3d() {
 
   for fp in float32 float64; do
     for nx in 32 64 128 256 512; do
-      python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -dt 0.02
+      python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -dt 0.02 -nrepeats 5 -warmup_steps 20
       mv -f "heat3d_${fp}.txt" "heat3d_PVC_${fp}_N${nx}.txt"
       mv -f "heat3d_PVC_${fp}_N${nx}.txt" "${measure_sha_dir}/"
+      if [[ -f "heat3d_${fp}_memory.txt" ]]; then   # absent on XPU (no memory_summary)
+        mv -f "heat3d_${fp}_memory.txt" "${measure_sha_dir}/heat3d_PVC_${fp}_N${nx}_memory.txt"
+      fi
+
+      # iprof (timed-protocol step count; single pass, no memory pass)
+      if [[ "$nx" -eq 512 ]]; then
+        run_iprof_profile "iprof_heat3d_${fp}_N${nx}" \
+          python heat3d.py -nx $nx -dtype $fp -nbiter 100 -diag_steps 200 -dt 0.02 -nrepeats 1 -memory_steps 0
+        mv -f "iprof_stats_heat3d_${fp}_N${nx}.txt" "${measure_sha_dir}/"
+        rm -f -- "heat3d_${fp}.txt" "heat3d_${fp}_memory.txt"
+      fi
     done
     mv -f dynamo_graphs "${measure_sha_dir}/heat3d_PVC_${fp}_dynamo_graphs"
   done
@@ -339,9 +424,20 @@ run_torch_vlp1d() {
   for fp in float32 float64; do
     for n in 128 256 512 1024 2048 4096; do
       for solver in 0 1 2; do
-        python vlasov1D1V.py -nx $n -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver
+        python vlasov1D1V.py -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 5 -warmup_steps 20
         mv -f "vlp1d_1v_${fp}.txt" "vlp1d_1v_PVC_${fp}_N${n}_solver${solver}.txt"
         mv -f "vlp1d_1v_PVC_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
+        if [[ -f "vlp1d_1v_${fp}_memory.txt" ]]; then   # absent on XPU (no memory_summary)
+          mv -f "vlp1d_1v_${fp}_memory.txt" "${measure_sha_dir}/vlp1d_1v_PVC_${fp}_N${n}_solver${solver}_memory.txt"
+        fi
+
+        # iprof (timed-protocol step count; single pass, no memory pass)
+        if [[ "$n" -eq 4096 ]]; then
+          run_iprof_profile "iprof_vlp1d_1v_${fp}_N${n}_solver${solver}" \
+            python vlasov1D1V.py -dtype $fp -nx $n -nv $n -nbiter 1000 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 1 -memory_steps 0
+          mv -f "iprof_stats_vlp1d_1v_${fp}_N${n}_solver${solver}.txt" "${measure_sha_dir}/"
+          rm -f -- "vlp1d_1v_${fp}.txt" "vlp1d_1v_${fp}_memory.txt"
+        fi
       done
     done
     mv -f dynamo_graphs "${measure_sha_dir}/vlp1d_1v_PVC_${fp}_dynamo_graphs"
@@ -355,9 +451,20 @@ run_torch_vlp2d() {
     for problem_size in "${problem_sizes[@]}"; do
       for solver in 0 1 2; do
         read -r nx nvx <<< "${problem_size}"
-        python vlasov2D2V.py -nx $nx -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver
+        python vlasov2D2V.py -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 5 -warmup_steps 20
         mv -f "vlp2d_2v_${fp}.txt" "vlp2d_2v_PVC_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt"
         mv -f "vlp2d_2v_PVC_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
+        if [[ -f "vlp2d_2v_${fp}_memory.txt" ]]; then   # absent on XPU (no memory_summary)
+          mv -f "vlp2d_2v_${fp}_memory.txt" "${measure_sha_dir}/vlp2d_2v_PVC_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}_memory.txt"
+        fi
+
+        # iprof (timed-protocol step count; single pass, no memory pass)
+        if [[ "$nx" -eq 128 ]]; then
+          run_iprof_profile "iprof_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}" \
+            python vlasov2D2V.py -dtype $fp -nx $nx -ny $nx -nvx $nvx -nvy $nvx -nbiter 128 -diag_steps 2000 -physics_mode -solver $solver -nrepeats 1 -memory_steps 0
+          mv -f "iprof_stats_vlp2d_2v_${fp}_Nx${nx}_Nvx${nvx}_solver${solver}.txt" "${measure_sha_dir}/"
+          rm -f -- "vlp2d_2v_${fp}.txt" "vlp2d_2v_${fp}_memory.txt"
+        fi
       done
     done
     mv -f dynamo_graphs "${measure_sha_dir}/vlp2d_2v_PVC_${fp}_dynamo_graphs"
@@ -370,8 +477,12 @@ run_torch_benchmarks() {
   echo "##########################"
 
   module purge
+  module load oneapi/release/2026.1.0
+  module load mpich/prd/5.0.0.aurora_test.87e2045
+  module load pti-gpu/0.17.0
   module load frameworks
-  source /home/yasahi/develop/Paper/practice-python/torch_env/bin/activate
+  module load thapi
+  source /home/yasahi/develop/Paper/practice-python/torch_env2/bin/activate
 
   run_benchmark "stream" "pytorch" \
     "${ROOT_DIR}/measurements/stream/pytorch" \
@@ -398,6 +509,6 @@ run_torch_benchmarks() {
     run_torch_vlp2d
 }
 
-run_kokkos_benchmarks
-run_torch_benchmarks
 run_jax_benchmarks
+run_torch_benchmarks
+run_kokkos_benchmarks

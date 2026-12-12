@@ -1,0 +1,28 @@
+Warming up JIT compilation...
+Warm-up steps: 2
+JIT compilation done. Starting timed run...
+PyTorch version: 2.14.1+cpu
+Backend: TorchTPU 0.2.0, eager mode DEFER_NEVER
+Device: TPU v5e (tpu:0)
+Grid: 256 x 256 x 256 (N=16,777,216 points), dtype=torch.float32
+Configuration: lx=6.28319, dt=0.02, kappa=0.001, nbiter=200, coeff=kappa*dt/dx^2=0.0332009
+Times (s): best=0.309395, avg=0.309528 over 5 runs
+Estimated bandwidth (GB/s): best=86.76, avg=86.72
+Timing: best=0.309395 s, median=0.309505 s over 5 repeats of 200 steps (1.5470 ms/step)
+Device event time: median=0.309539 s (wall/device = 1.000)
+Plausibility (best): 86.76 GB/s = 10.1% of the 859.0 GB/s peak -> OK
+
+Memory statistics
+Allocated before benchmark : 65.74 MiB
+Reserved before benchmark  : 416.25 MiB
+Peak allocated             : 2241.74 MiB
+Peak reserved              : 416.25 MiB
+Baseline (memory pass)     : 65.74 MiB (1.03 f, f = 64.00 MiB)
+Working set (memory pass)  : 128.00 MiB (2.00 f, 3 synchronized steps)
+Device memory capacity     : 16126.00 MiB (peak device use = 16.5%)
+TPU raw memory_allocated before: 481.99 MiB
+TPU raw max_memory_allocated   : 2657.99 MiB
+Note (TPU)                 : allocated = live tensors (active_bytes = memory_allocated - memory_reserved, comparable with CUDA); reserved = HBM temp of the loaded XLA programs, not a caching pool; raw = tensors + program temp (investigation/torch-tpu-testing.md 13.8)
+
+Errors vs analytical PDE at t=4.000000e+00: L2rel=1.575e-06, Linf=1.729e-06
+Correctness: OK (finite and L2rel < 1; coeff=0.0332, stable)

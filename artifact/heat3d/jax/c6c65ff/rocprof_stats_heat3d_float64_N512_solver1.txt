@@ -1,0 +1,75 @@
+
+    ROCPROFV3 SUMMARY:
+
+    |                   NAME                   |     DOMAIN      |      CALLS      | DURATION (nsec) | AVERAGE (nsec)  | PERCENT (INC) |   MIN (nsec)    |   MAX (nsec)    |     STDDEV      |
+    |------------------------------------------|-----------------|-----------------|-----------------|-----------------|---------------|-----------------|-----------------|-----------------|
+    | loop_add_fusion                          | KERNEL_DISPATCH |            1203 |      5015110945 |       4.169e+06 |     34.148353 |            3041 |         4283906 |       3.578e+06 |
+    | hipMemset                                | HIP_API         |               9 |      3470488701 |       3.856e+08 |     23.630878 |           37783 |       459095937 |       1.458e+08 |
+    | __amd_rocclr_copyBuffer                  | KERNEL_DISPATCH |            1312 |      3191115737 |       2.432e+06 |     21.728601 |            2880 |         2771563 |       6.918e+05 |
+    | hipStreamCreateWithFlags                 | HIP_API         |             151 |      1764428611 |       1.168e+07 |     12.014157 |         9724936 |        23206838 |       3.746e+06 |
+    | hipStreamDestroy                         | HIP_API         |             150 |       568009966 |       3.787e+06 |      3.867632 |         3519565 |         4353581 |       1.056e+05 |
+    | hipInit                                  | HIP_API         |               2 |       151668599 |       7.583e+07 |      1.032725 |             641 |       151667958 |       1.072e+08 |
+    | hipModuleLaunchKernel                    | HIP_API         |            2458 |       148213537 |       6.030e+04 |      1.009200 |            3697 |          422339 |       1.733e+04 |
+    | hipStreamCreateWithPriority              | HIP_API         |               4 |        78332719 |       1.958e+07 |      0.533375 |        19463270 |        19753432 |       1.263e+05 |
+    | hipMemcpyDtoDAsync                       | HIP_API         |            1226 |        73673277 |       6.009e+04 |      0.501648 |            3707 |          112578 |       1.608e+04 |
+    | hipHostMalloc                            | HIP_API         |               3 |        63393501 |       2.113e+07 |      0.431652 |          175550 |        62172163 |       3.555e+07 |
+    | loop_multiply_fusion                     | KERNEL_DISPATCH |              13 |        27568746 |       2.121e+06 |      0.187718 |         2093792 |         2161474 |       2.463e+04 |
+    | wrapped_multiply                         | KERNEL_DISPATCH |               8 |        27315141 |       3.414e+06 |      0.185991 |         3249011 |         3695417 |       1.543e+05 |
+    | wrapped_cosine                           | KERNEL_DISPATCH |              12 |        25785356 |       2.149e+06 |      0.175575 |         2108192 |         2198274 |       2.744e+04 |
+    | hipMalloc                                | HIP_API         |              19 |        14933538 |       7.860e+05 |      0.101684 |           63654 |         3935270 |       8.521e+05 |
+    | wrapped_broadcast                        | KERNEL_DISPATCH |              12 |        13701171 |       1.142e+06 |      0.093293 |         1002095 |         1232339 |       6.759e+04 |
+    | hipModuleLoadData                        | HIP_API         |              15 |        11548082 |       7.699e+05 |      0.078632 |          389315 |         1002664 |       1.640e+05 |
+    | wrapped_subtract                         | KERNEL_DISPATCH |               2 |         6391939 |       3.196e+06 |      0.043523 |         3166289 |         3225650 |       4.197e+04 |
+    | hipGraphLaunch                           | HIP_API         |              12 |         5020926 |       4.184e+05 |      0.034188 |          296184 |          520589 |       7.751e+04 |
+    | loop_add_fusion_1                        | KERNEL_DISPATCH |            1200 |         4952878 |       4.127e+03 |      0.033725 |            4000 |            4800 |       1.001e+02 |
+    | hipModuleUnload                          | HIP_API         |              15 |         4333223 |       2.889e+05 |      0.029505 |          245336 |          575867 |       8.960e+04 |
+    | hipLaunchHostFunc                        | HIP_API         |             173 |         2632984 |       1.522e+04 |      0.017928 |            5791 |           70186 |       9.987e+03 |
+    | input_reduce_fusion                      | KERNEL_DISPATCH |               3 |         2544838 |       8.483e+05 |      0.017328 |          841613 |          860172 |       1.032e+04 |
+    | hipFree                                  | HIP_API         |               1 |         2522070 |       2.522e+06 |      0.017173 |         2522070 |         2522070 |       0.000e+00 |
+    | wrapped_abs                              | KERNEL_DISPATCH |               1 |         2090272 |       2.090e+06 |      0.014233 |         2090272 |         2090272 |       0.000e+00 |
+    | hipEventRecord                           | HIP_API         |             328 |         2085854 |       6.359e+03 |      0.014203 |            1854 |           76829 |       7.312e+03 |
+    | hipStreamWaitEvent                       | HIP_API         |             253 |         1535819 |       6.070e+03 |      0.010458 |             400 |           35809 |       5.653e+03 |
+    | hipMemcpyHtoDAsync                       | HIP_API         |              44 |         1455834 |       3.309e+04 |      0.009913 |           14278 |           64285 |       1.096e+04 |
+    | hipCtxSetCurrent                         | HIP_API         |            1915 |          691889 |       3.613e+02 |      0.004711 |              80 |           55899 |       2.101e+03 |
+    | hipHostFree                              | HIP_API         |               2 |          613139 |       3.066e+05 |      0.004175 |          118149 |          494990 |       2.665e+05 |
+    | hipDeviceEnablePeerAccess                | HIP_API         |              56 |          550358 |       9.828e+03 |      0.003747 |             311 |          106065 |       2.391e+04 |
+    | hipMemGetInfo                            | HIP_API         |             136 |          528026 |       3.883e+03 |      0.003595 |             852 |           11493 |       2.491e+03 |
+    | hipDeviceGet                             | HIP_API         |              24 |          480552 |       2.002e+04 |      0.003272 |              90 |          117178 |       3.482e+04 |
+    | __amd_rocclr_fillBufferAligned           | KERNEL_DISPATCH |               9 |          303522 |       3.372e+04 |      0.002067 |           32800 |           34400 |       5.973e+02 |
+    | hipEventCreateWithFlags                  | HIP_API         |             184 |          232332 |       1.263e+03 |      0.001582 |             411 |           21862 |       1.980e+03 |
+    | hipGraphInstantiate                      | HIP_API         |               1 |          182955 |       1.830e+05 |      0.001246 |          182955 |          182955 |       0.000e+00 |
+    | hipMemcpyDtoHAsync                       | HIP_API         |               6 |          176383 |       2.940e+04 |      0.001201 |           15059 |           43465 |       9.370e+03 |
+    | hipDeviceSynchronize                     | HIP_API         |               8 |          159790 |       1.997e+04 |      0.001088 |           17394 |           21692 |       1.441e+03 |
+    | hipEventDestroy                          | HIP_API         |             178 |          148974 |       8.369e+02 |      0.001014 |             390 |            6984 |       7.673e+02 |
+    | hipStreamSynchronize                     | HIP_API         |             197 |          143380 |       7.278e+02 |      0.000976 |             190 |           20129 |       1.422e+03 |
+    | hipGraphExecDestroy                      | HIP_API         |               1 |          122889 |       1.229e+05 |      0.000837 |          122889 |          122889 |       0.000e+00 |
+    | hipDevicePrimaryCtxGetState              | HIP_API         |               8 |          110205 |       1.378e+04 |      0.000750 |             741 |           32804 |       1.252e+04 |
+    | hipModuleGetFunction                     | HIP_API         |              22 |           91999 |       4.182e+03 |      0.000626 |             230 |           12194 |       2.928e+03 |
+    | hipGraphExecKernelNodeSetParams          | HIP_API         |              20 |           81467 |       4.073e+03 |      0.000555 |            1603 |           16382 |       3.279e+03 |
+    | hipStreamQuery                           | HIP_API         |             150 |           75126 |       5.008e+02 |      0.000512 |             350 |            7995 |       6.216e+02 |
+    | hipGraphExecMemcpyNodeSetParams1D        | HIP_API         |              30 |           74029 |       2.468e+03 |      0.000504 |            1422 |           10260 |       1.642e+03 |
+    | hipDeviceGetAttribute                    | HIP_API         |             192 |           71579 |       3.728e+02 |      0.000487 |             180 |           10581 |       8.516e+02 |
+    | hipGetDevicePropertiesR0600              | HIP_API         |              67 |           70541 |       1.053e+03 |      0.000480 |             150 |            8356 |       1.377e+03 |
+    | hipCtxGetDevice                          | HIP_API         |             120 |           59355 |       4.946e+02 |      0.000404 |              60 |           25069 |       2.645e+03 |
+    | hipGetDevice                             | HIP_API         |              36 |           53945 |       1.498e+03 |      0.000367 |              60 |           19548 |       4.158e+03 |
+    | loop_add_fusion_2                        | KERNEL_DISPATCH |              12 |           49281 |       4.107e+03 |      0.000336 |            4000 |            4320 |       1.041e+02 |
+    | loop_add_fusion_3                        | KERNEL_DISPATCH |              12 |           48160 |       4.013e+03 |      0.000328 |            3840 |            4160 |       8.239e+01 |
+    | hipDeviceGetPCIBusId                     | HIP_API         |              16 |           40268 |       2.517e+03 |      0.000274 |             611 |           11782 |       2.749e+03 |
+    | hipModuleGetGlobal                       | HIP_API         |               2 |           32172 |       1.609e+04 |      0.000219 |            1954 |           30218 |       1.999e+04 |
+    | hipFuncGetAttribute                      | HIP_API         |              44 |           27095 |       6.158e+02 |      0.000184 |              90 |            7244 |       1.092e+03 |
+    | hipGraphAddKernelNode                    | HIP_API         |               2 |           20761 |       1.038e+04 |      0.000141 |            4379 |           16382 |       8.487e+03 |
+    | hipGetDeviceCount                        | HIP_API         |              17 |           18135 |       1.067e+03 |      0.000123 |             220 |            4599 |       9.343e+02 |
+    | hipDevicePrimaryCtxRetain                | HIP_API         |               8 |           17132 |       2.142e+03 |      0.000117 |             360 |            8005 |       2.933e+03 |
+    | input_reduce_fusion_1                    | KERNEL_DISPATCH |               3 |           17120 |       5.707e+03 |      0.000117 |            5280 |            6240 |       4.888e+02 |
+    | hipDeviceTotalMem                        | HIP_API         |              16 |           15321 |       9.576e+02 |      0.000104 |              70 |            7204 |       1.971e+03 |
+    | hipDeviceCanAccessPeer                   | HIP_API         |              56 |           13575 |       2.424e+02 |      0.000092 |              80 |            7575 |       9.982e+02 |
+    | hipGraphAddMemcpyNode1D                  | HIP_API         |               3 |           12434 |       4.145e+03 |      0.000085 |             912 |           10410 |       5.427e+03 |
+    | hipDeviceGetName                         | HIP_API         |              16 |           12177 |       7.611e+02 |      0.000083 |             130 |            7124 |       1.712e+03 |
+    | hipGraphCreate                           | HIP_API         |               1 |           11573 |       1.157e+04 |      0.000079 |           11573 |           11573 |       0.000e+00 |
+    | hipCtxGetCurrent                         | HIP_API         |               8 |            8967 |       1.121e+03 |      0.000061 |             421 |            5641 |       1.827e+03 |
+    | hipRuntimeGetVersion                     | HIP_API         |              16 |            6373 |       3.983e+02 |      0.000043 |              70 |            2735 |       6.511e+02 |
+    | hipDriverGetVersion                      | HIP_API         |              16 |            6091 |       3.807e+02 |      0.000041 |              80 |            2625 |       6.210e+02 |
+    | hipGraphDestroy                          | HIP_API         |               1 |            5451 |       5.451e+03 |      0.000037 |            5451 |            5451 |       0.000e+00 |
+    | hipDeviceGetStreamPriorityRange          | HIP_API         |               4 |            4318 |       1.080e+03 |      0.000029 |             321 |            3336 |       1.504e+03 |
+    | wrapped_divide                           | KERNEL_DISPATCH |               1 |            2400 |       2.400e+03 |      0.000016 |            2400 |            2400 |       0.000e+00 |
+

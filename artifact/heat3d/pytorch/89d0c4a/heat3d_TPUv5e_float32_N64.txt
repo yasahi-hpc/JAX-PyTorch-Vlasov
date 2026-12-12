@@ -1,0 +1,29 @@
+Warming up JIT compilation...
+Warm-up steps: 2
+JIT compilation done. Starting timed run...
+PyTorch version: 2.14.1+cpu
+Backend: TorchTPU 0.2.0, eager mode DEFER_NEVER
+Device: TPU v5e (tpu:0)
+Grid: 64 x 64 x 64 (N=262,144 points), dtype=torch.float32
+Configuration: lx=6.28319, dt=0.02, kappa=0.001, nbiter=200, coeff=kappa*dt/dx^2=0.00207506
+Times (s): best=0.014042, avg=0.014199 over 5 runs
+Estimated bandwidth (GB/s): best=29.87, avg=29.54
+Timing: best=0.014042 s, median=0.014153 s over 5 repeats of 200 steps (0.0702 ms/step)
+Host-floor cell (W4): ms/step in 3 fresh processes = 0.0702, 0.0742, 0.0878; kept the minimum (process 1)
+Device event time: median=0.014178 s (wall/device = 0.998)
+Plausibility (best): 29.87 GB/s = 3.5% of the 859.0 GB/s peak -> OK
+
+Memory statistics
+Allocated before benchmark : 3.40 MiB
+Reserved before benchmark  : 2.03 MiB
+Peak allocated             : 11.40 MiB
+Peak reserved              : 2.03 MiB
+Baseline (memory pass)     : 3.40 MiB (3.40 f, f = 1.00 MiB)
+Working set (memory pass)  : 4.00 MiB (4.00 f, 3 synchronized steps)
+Device memory capacity     : 16126.00 MiB (peak device use = 0.1%)
+TPU raw memory_allocated before: 5.43 MiB
+TPU raw max_memory_allocated   : 13.43 MiB
+Note (TPU)                 : allocated = live tensors (active_bytes = memory_allocated - memory_reserved, comparable with CUDA); reserved = HBM temp of the loaded XLA programs, not a caching pool; raw = tensors + program temp (investigation/torch-tpu-testing.md 13.8)
+
+Errors vs analytical PDE at t=4.000000e+00: L2rel=9.615e-06, Linf=9.418e-06
+Correctness: OK (finite and L2rel < 1; coeff=0.0021, stable)

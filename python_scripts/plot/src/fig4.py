@@ -11,8 +11,10 @@ Encoding:
   * architecture      -> LINESTYLE + MARKER, reused across the two panels since
     they are separate figures (first arch solid/*, second arch dashed/^; markers
     are drawn with edge color only)
-JAX/PyTorch use solver2 (vlasov_step_gather_free); Kokkos uses solver1. The TPU
-has JAX/fp32 data only; it appears on the fp32 H200+TPU figure only.
+JAX/PyTorch use solver2 (logged as vlasov_step_gather_free in older batches,
+vlasov_step_portable since the per-backend hybrid); Kokkos uses solver1. The TPU
+has JAX and PyTorch data, fp32 only (no Kokkos TPU backend); it appears on the
+fp32 H200+TPU figure only.
 
 Data comes from ``artifact/vlasov2d_2v/<backend>/<sha7>/`` (one SHA7 per
 architecture, overridable with ``--h200-sha`` etc.; see fig_common), located

@@ -1,3 +1,4 @@
+import statistics
 import jax
 import jax.numpy as jnp
 import time
@@ -36,6 +37,82 @@ def get_compiled_memory_analysis(jitted_fn, *args):
 def format_memory(num_bytes):
     return f"{num_bytes / 1024**2:.2f} MiB"
 
+
+def reserved_memory_lines(stats) -> str:
+    """'Device reserved memory' / 'Device peak reserved memory' log lines (J1,
+    investigation/torch-tpu-testing.md §14.1). On TPU a jitted program's
+    temporaries are not in bytes_in_use / peak_bytes_in_use: the runtime keeps
+    them in bytes_reserved, sized by the largest loaded program's temp and
+    never released. Empty when the backend reports no such keys."""
+    if not stats or 'bytes_reserved' not in stats:
+        return ""
+    out = f"Device reserved memory         : {format_memory(stats['bytes_reserved'])}\n"
+    if 'peak_bytes_reserved' in stats:
+        out += f"Device peak reserved memory    : {format_memory(stats['peak_bytes_reserved'])}\n"
+    return out
+
+# Peak memory bandwidth in GB/s (1 GB = 1e9 B), keyed by a fragment of the
+# device label. JAX names a TPU v5e 'TPU v5 lite'.
+PEAK_BANDWIDTH_GBS = {
+    "H200": 4000.0,
+    "MI250X": 1600.0,
+    "Max 1550": 1638.4,
+    "TPU v5": 859.0,
+}
+
+def get_device_label(device=None) -> str:
+    """'<device_kind> (<platform>:<id>)', e.g. 'TPU v5 lite (tpu:0)'."""
+    if device is None:
+        device = jax.local_devices()[0]
+    return f"{device.device_kind} ({device.platform}:{device.id})"
+
+def backend_info(device=None) -> str:
+    """Log line with the jax/jaxlib versions and the PJRT platform version: the
+    JAX version alone does not identify the TPU/GPU runtime."""
+    if device is None:
+        device = jax.local_devices()[0]
+    try:
+        import jaxlib
+        jaxlib_version = jaxlib.__version__
+    except Exception:
+        jaxlib_version = "unknown"
+    try:
+        platform_version = " ".join(str(device.client.platform_version).split())
+    except Exception:
+        platform_version = "unknown"
+    return (f"Backend: JAX {jax.__version__}, jaxlib {jaxlib_version}, "
+            f"{device.platform} ({platform_version})\n")
+
+def peak_bandwidth_gbs(device_label: str):
+    for key, peak in PEAK_BANDWIDTH_GBS.items():
+        if key in device_label:
+            return peak
+    return None
+
+def plausibility_report(name: str, bandwidth_gbs: float, device_label: str) -> str:
+    """One log line comparing a modelled bandwidth with the device peak. Above
+    the peak the timed region cannot have waited for the device (e.g. a missing
+    block_until_ready, or an operation the compiler elided), so the result is
+    marked INVALID."""
+    peak = peak_bandwidth_gbs(device_label)
+    if peak is None:
+        return f"Plausibility ({name}): {bandwidth_gbs:.2f} GB/s, no peak known for this device\n"
+    ratio = bandwidth_gbs / peak
+    status = "OK" if ratio <= 1.0 else "INVALID (above the device peak)"
+    return (f"Plausibility ({name}): {bandwidth_gbs:.2f} GB/s = {100.0 * ratio:.1f}% "
+            f"of the {peak:.1f} GB/s peak -> {status}\n")
+
+def timing_report(times, nbiter: int) -> str:
+    """Best/median wall time over the repeats, each bracketed by
+    block_until_ready(). JAX has no device timing events, so unlike the PyTorch
+    drivers the wall time is not cross-checked ('Device event time: n/a'); the
+    plausibility line guards against a timed region that did not wait."""
+    best = min(times)
+    median = statistics.median(times)
+    return (f"Timing: best={best:.6f} s, median={median:.6f} s over {len(times)} repeats "
+            f"of {nbiter} steps ({1e3 * best / nbiter:.4f} ms/step)\n"
+            "Device event time: n/a\n")
+
 def get_device(device_arg):
     if device_arg == 'gpu':
         try:
@@ -65,7 +142,12 @@ def synchronize(device):
 
 def time_kernel(fn, nbiter: int, device):
     times = []
+    result = None
     for _ in range(nbiter):
+        # Drop the previous iteration's output first (outside the timed region):
+        # kept as `result` it stayed live while the next output was allocated,
+        # so 'Device peak memory' counted one dead array (5 arrays, not 4).
+        result = None
         start = time.perf_counter()
         result = fn()
         # Block until the computation is complete
@@ -179,6 +261,7 @@ def run_stream(size, iterations, device_name, dtype_name):
     total_mem_mb = 3 * array_size_mb
 
     output  = f"Jax version: {jax.__version__}\n"
+    output += backend_info(device)
     output += f"Running STREAM Benchmark on {device.device_kind}\n"
     output += f"Array Size: {size} elements ({array_size_mb:.2f} MB)\n"
     output += f"Total Memory: {total_mem_mb:.2f} MB\n"
@@ -186,7 +269,7 @@ def run_stream(size, iterations, device_name, dtype_name):
     output += f"Iterations: {iterations}\n"
     output += "-" * 60 + "\n"
 
-    # Allocation
+    # Allocation (Phase 1: Setup)
     # We allocate tensors once on the target device.
     with jax.default_device(device):
         a = jnp.full((size,), 1.0, dtype=dtype)
@@ -254,6 +337,23 @@ def run_stream(size, iterations, device_name, dtype_name):
     mem_map['Triad']    = get_memory_stats(device)
     mem_after = mem_map['Triad']
 
+    # STREAM validation (after mem_after, so its temporaries stay out of the
+    # timed peak). JAX kernels return new arrays instead of updating a, b, c
+    # in place, so each kernel is run once more on the unchanged inputs
+    # a=1, b=2, c=3, s=4 and its result checked (exact in fp32):
+    # Set=s, Copy=a, Scale=s*c, Add=a+b, Triad=b+s*c.
+    expected = {'Set': scalar, 'Copy': 1.0, 'Scale': scalar * 3.0,
+                'Add': 1.0 + 2.0, 'Triad': 2.0 + scalar * 3.0}
+    runs = {'Set': run_set, 'Copy': run_copy, 'Scale': run_scale,
+            'Add': run_add, 'Triad': run_triad}
+    errors = {name: float(jnp.max(jnp.abs(runs[name]() - expected[name])))
+              for name in expected}
+    validation = (
+        f"Validation: {'OK' if max(errors.values()) == 0.0 else 'FAILED'} ("
+        + ", ".join(f"max |{name}-{expected[name]:g}|={errors[name]:.3e}" for name in expected)
+        + ")\n"
+    )
+
     # Reporting
     output += f"{'Function':<15} {'Best Rate (GB/s)':<20} {'Avg Time (s)':<15} {'Min Time (s)':<15}\n"
     output += "-" * 65 + "\n"
@@ -279,12 +379,20 @@ def run_stream(size, iterations, device_name, dtype_name):
 
         output += f"{name:<15} {bw:<20.4f} {avg_time:<15.6f} {min_time:<15.6f}\n"
 
+    output += "\n"
+    label = get_device_label(device)
+    for name in ['Set', 'Copy', 'Scale', 'Add', 'Triad']:
+        bw = (bytes_map[name] / 1e9) / timing_map[name][0]
+        output += plausibility_report(name, bw, label)
+    output += validation
+
     # Memory report
     output += "\nMemory statistics\n"
     if mem_before is not None and mem_after is not None:
         output += f"Device memory before main loop : {format_memory(mem_before['bytes_in_use'])}\n"
         output += f"Device memory after main loop  : {format_memory(mem_after['bytes_in_use'])}\n"
         output += f"Device peak memory             : {format_memory(mem_after['peak_bytes_in_use'])}\n"
+        output += reserved_memory_lines(mem_after)
         if 'bytes_limit' in mem_after:
             output += f"Device memory limit            : {format_memory(mem_after['bytes_limit'])}\n"
     else:

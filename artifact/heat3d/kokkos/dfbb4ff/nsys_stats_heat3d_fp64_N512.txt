@@ -1,0 +1,142 @@
+Generating SQLite file nsys_heat3d_fp64_N512.sqlite from nsys_heat3d_fp64_N512.nsys-rep
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/nvtx_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain NV Tools Extension (NVTX) data.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/osrt_sum.py]... 
+
+ ** OS Runtime Summary (osrt_sum):
+
+ Time (%)  Total Time (ns)  Num Calls     Avg (ns)         Med (ns)        Min (ns)       Max (ns)     StdDev (ns)            Name         
+ --------  ---------------  ---------  ---------------  ---------------  -------------  -------------  ------------  ----------------------
+     74.1   23,174,778,816        243     95,369,460.1    100,103,904.0          2,272    100,112,576  20,319,531.6  poll                  
+     25.6    8,000,016,928          2  4,000,008,464.0  4,000,008,464.0  3,999,987,360  4,000,029,568      29,845.6  pthread_cond_timedwait
+      0.3       93,770,208        648        144,707.1          8,576.0          1,024     15,453,696     673,180.7  ioctl                 
+      0.0          593,984         36         16,499.6          3,328.0          1,504        204,832      41,599.4  fopen                 
+      0.0          452,928          1        452,928.0        452,928.0        452,928        452,928           0.0  fopen64               
+      0.0          353,600         10         35,360.0         12,704.0          8,768        166,304      52,315.9  sem_timedwait         
+      0.0          320,640         34          9,430.6          8,160.0          1,984         41,120       7,508.8  mmap                  
+      0.0          307,680         39          7,889.2          6,752.0          3,808         19,360       3,132.4  mmap64                
+      0.0          232,896         57          4,085.9          3,680.0          1,760         16,480       2,243.5  open64                
+      0.0          223,808         11         20,346.2          3,360.0          1,504        192,736      57,186.2  write                 
+      0.0          161,984         24          6,749.3          1,344.0          1,024        126,208      25,452.3  fclose                
+      0.0          134,496          3         44,832.0         45,504.0         42,176         46,816       2,391.9  pthread_create        
+      0.0           68,608          1         68,608.0         68,608.0         68,608         68,608           0.0  pthread_cond_wait     
+      0.0           62,528          9          6,947.6          6,240.0          2,016         15,680       4,747.9  munmap                
+      0.0           48,736          3         16,245.3         13,312.0          1,408         34,016      16,500.7  fgets                 
+      0.0           33,760          9          3,751.1          2,688.0          1,344          7,456       2,239.3  open                  
+      0.0           23,712         11          2,155.6          1,792.0          1,120          5,216       1,184.9  read                  
+      0.0           18,368          2          9,184.0          9,184.0          3,584         14,784       7,919.6  stat                  
+      0.0           17,472          9          1,941.3          1,568.0          1,088          4,256       1,064.8  close                 
+      0.0           15,392          4          3,848.0          3,888.0          2,144          5,472       1,675.7  pipe2                 
+      0.0           14,784          2          7,392.0          7,392.0          7,232          7,552         226.3  fread                 
+      0.0            9,632          2          4,816.0          4,816.0          3,904          5,728       1,289.8  socket                
+      0.0            9,344          1          9,344.0          9,344.0          9,344          9,344           0.0  connect               
+      0.0            4,000          1          4,000.0          4,000.0          4,000          4,000           0.0  pthread_cond_broadcast
+      0.0            1,952          1          1,952.0          1,952.0          1,952          1,952           0.0  bind                  
+      0.0            1,920          1          1,920.0          1,920.0          1,920          1,920           0.0  fwrite                
+      0.0            1,088          1          1,088.0          1,088.0          1,088          1,088           0.0  fcntl                 
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_api_sum.py]... 
+
+ ** CUDA API Summary (cuda_api_sum):
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)     Med (ns)    Min (ns)  Max (ns)   StdDev (ns)               Name             
+ --------  ---------------  ---------  -----------  -----------  --------  ---------  -----------  ------------------------------
+     99.6   11,501,689,440     11,017  1,043,994.7  1,045,440.0     1,312  1,842,496     35,989.9  cudaStreamSynchronize         
+      0.3       36,229,440     11,006      3,291.8      3,072.0     2,080    157,280      1,578.7  cudaLaunchKernel              
+      0.0        3,826,624         10    382,662.4      5,424.0     1,408  1,817,440    754,971.3  cudaMalloc                    
+      0.0        1,783,840         10    178,384.0      5,616.0     1,184    856,384    337,447.2  cudaFree                      
+      0.0          567,712     11,006         51.6         32.0         0        224         24.3  cuKernelGetName               
+      0.0          251,808          4     62,952.0     33,072.0     5,536    180,128     82,275.6  cudaMemcpyToSymbol            
+      0.0          161,728          2     80,864.0     80,864.0     1,984    159,744    111,553.2  cudaHostAlloc                 
+      0.0          103,328          2     51,664.0     51,664.0    12,288     91,040     55,686.1  cudaStreamCreate              
+      0.0           92,928          3     30,976.0      5,504.0     3,136     84,288     46,184.7  cudaFreeHost                  
+      0.0           60,064          1     60,064.0     60,064.0    60,064     60,064          0.0  cuLibraryLoadData             
+      0.0           44,512          5      8,902.4      4,576.0     3,040     17,408      7,288.6  cudaMemcpy                    
+      0.0           39,552         12      3,296.0      3,568.0       608      7,936      2,564.0  cudaDeviceSynchronize         
+      0.0           32,704          5      6,540.8      6,784.0     2,016     12,736      4,412.8  cudaMemcpyAsync               
+      0.0           27,456          5      5,491.2      4,512.0     1,408     10,720      4,230.9  cudaMemsetAsync               
+      0.0           13,408          1     13,408.0     13,408.0    13,408     13,408          0.0  cudaMallocHost                
+      0.0           11,808          2      5,904.0      5,904.0     3,072      8,736      4,005.1  cudaMemset                    
+      0.0           10,880          2      5,440.0      5,440.0     4,896      5,984        769.3  cudaStreamDestroy             
+      0.0            1,760          1      1,760.0      1,760.0     1,760      1,760          0.0  cudaEventDestroy              
+      0.0            1,600          1      1,600.0      1,600.0     1,600      1,600          0.0  cudaEventCreateWithFlags      
+      0.0            1,440          2        720.0        720.0       416      1,024        429.9  cuLibraryGetKernel            
+      0.0            1,344          2        672.0        672.0       320      1,024        497.8  cudaGetDeviceProperties_v12000
+      0.0              672          1        672.0        672.0       672        672          0.0  cuModuleGetLoadingMode        
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances   Avg (ns)     Med (ns)    Min (ns)   Max (ns)   StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  -----------  -----------  ---------  ---------  -----------  ----------------------------------------------------------------------------------------------------
+    100.0   11,450,433,008     11,000  1,040,948.5  1,041,312.0    988,672  1,063,008      6,720.1  void Kokkos::Impl::cuda_parallel_launch_local_memory<Kokkos::Impl::ParallelForMDRange<void heat_ste…
+      0.0        1,935,424          2    967,712.0    967,712.0    947,104    988,320     29,144.1  void Kokkos::Impl::cuda_parallel_launch_local_memory<Kokkos::Impl::ParallelForMDRange<void initiali…
+      0.0        1,838,944          1  1,838,944.0  1,838,944.0  1,838,944  1,838,944          0.0  void Kokkos::Impl::cuda_parallel_launch_local_memory<Kokkos::Impl::ParallelReduce<Kokkos::Impl::Com…
+      0.0        1,249,280          1  1,249,280.0  1,249,280.0  1,249,280  1,249,280          0.0  void Kokkos::Impl::cuda_parallel_launch_local_memory<Kokkos::Impl::ParallelForMDRange<Heat3D<Kokkos…
+      0.0            4,640          1      4,640.0      4,640.0      4,640      4,640          0.0  desul::<unnamed>::init_lock_arrays_cuda_kernel()                                                    
+      0.0              832          1        832.0        832.0        832        832          0.0  Kokkos::Impl::<unnamed>::query_cuda_kernel_arch(int *)                                              
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_gpu_mem_time_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Time) (cuda_gpu_mem_time_sum):
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -----  --------  --------  --------  --------  -----------  ----------------------------
+     97.4          556,672      7  79,524.6   1,376.0       864   275,392    133,726.6  [CUDA memset]               
+      2.0           11,712     13     900.9     928.0       736     1,312        172.2  [CUDA memcpy Host-to-Device]
+      0.5            3,136      1   3,136.0   3,136.0     3,136     3,136          0.0  [CUDA memcpy Device-to-Host]
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/cuda_gpu_mem_size_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Size) (cuda_gpu_mem_size_sum):
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)   StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  ---------  -----------  ----------------------------
+  2,148.585      7   306.941     0.008     0.004  1,073.742      523.825  [CUDA memset]               
+      0.013     13     0.001     0.000     0.000      0.004        0.002  [CUDA memcpy Host-to-Device]
+      0.000      1     0.000     0.000     0.000      0.000        0.000  [CUDA memcpy Device-to-Host]
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/openmp_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain OpenMP event data.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/opengl_khr_range_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain KHR Extension (KHR_DEBUG) data.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/opengl_khr_gpu_range_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain GPU KHR Extension (KHR_DEBUG) data.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/vulkan_marker_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain Vulkan Debug Extension (Vulkan Debug Util) data.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/vulkan_gpu_marker_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain GPU Vulkan Debug Extension (GPU Vulkan Debug markers) data.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/dx11_pix_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain DX11 CPU debug markers.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/dx12_gpu_marker_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain DX12 GPU debug markers.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/dx12_pix_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain DX12 CPU debug markers.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/wddm_queue_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain WDDM context data.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/um_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain CUDA Unified Memory CPU page faults data.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/um_total_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain CUDA Unified Memory CPU page faults data.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/um_cpu_page_faults_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain CUDA Unified Memory CPU page faults data.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/openacc_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain OpenACC event data.
+
+Processing [nsys_heat3d_fp64_N512.sqlite] with [/work/opt/local/aarch64/cores/nvidia/25.9/Linux_aarch64/25.9/profilers/13.0/Nsight_Systems/host-linux-armv8/reports/syscall_sum.py]... 
+SKIPPED: nsys_heat3d_fp64_N512.sqlite does not contain syscall data.
+

@@ -9,8 +9,9 @@ Encoding:
   * architecture      -> LINESTYLE + MARKER, reused across the two panels since
     they are separate figures (first arch solid/*, second arch dashed/^; markers
     are drawn with edge color only)
-JAX uses solver1 (heat_step_roll), per the comparison spec. The TPU has JAX/fp32
-data only; it appears on the fp32 H200+TPU figure only.
+JAX uses solver1 (heat_step_roll), per the comparison spec; PyTorch has a single
+implementation (the same torch.roll stencil). The TPU has JAX and PyTorch data,
+fp32 only (no Kokkos TPU backend); it appears on the fp32 H200+TPU figure only.
 
 Data comes from ``artifact/heat3d/<backend>/<sha7>/`` (one SHA7 per
 architecture, overridable with ``--h200-sha`` etc.; see fig_common), located
@@ -97,7 +98,7 @@ def make_plot(data, prec, group_name, archs, out_dir: Path):
     ax.set_xticks(x)
     ax.set_xticklabels([f"${n}^3$" for n in SIZES])
     ax.set_xlabel("Problem size")
-    ax.set_ylabel("Estimated bandwidth (GB/s)")
+    ax.set_ylabel("Bandwidth (GB/s)")
     ax.grid(True, linestyle="--", alpha=0.4)
     ax.margins(x=0.04)
 

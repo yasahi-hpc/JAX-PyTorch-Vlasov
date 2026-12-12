@@ -111,20 +111,51 @@ def parse_perf(path: Path, prec: str, n_fallback: int):
             "steps": steps, "points": points}
 
 
+def jax_loop_footprint(mem: dict):
+    """J3 (investigation/torch-tpu-testing.md §14.1): the JAX memory figure to set
+    against PyTorch's, in MiB, and where its temporary part came from.
+
+    = arrays held after the timed loop ("Device memory after main loop",
+    bytes_in_use) + the timed program's temporaries. The temporaries are taken
+    from bytes_reserved ("Device peak reserved memory") where the runtime
+    reports a non-zero value: on TPU they never reach bytes_in_use / the peak,
+    and bytes_reserved equals the largest loaded program's temp. Otherwise
+    (GPU: reserved = 0, temps come transiently from the counted allocator;
+    logs older than J1) the compiler's per-chunk "Temp size" is used.
+
+    "Device peak memory" is deliberately NOT used: it is a process-lifetime
+    peak (JAX cannot reset it) that the eager initialize() already sets.
+    """
+    after = mem.get("dev_after_MiB")
+    if after is None:
+        return None, None
+    resv = mem.get("dev_peak_reserved_MiB")
+    if resv:
+        return after + resv, "reserved"
+    temp = mem.get("temp_MiB")
+    if temp is not None:
+        return after + temp, "compiler_temp"
+    return after, "arrays_only"
+
+
 def parse_jax_mem(path: Path):
     if not path.exists():
         return {}
     t = path.read_text(errors="replace")
-    return {
+    mem = {
         "dev_before_MiB": _search(t, r"Device memory before main loop\s*:\s*([0-9.]+)"),
         "dev_after_MiB":  _search(t, r"Device memory after main loop\s*:\s*([0-9.]+)"),
         "dev_peak_MiB":   _search(t, r"Device peak memory\s*:\s*([0-9.]+)"),
+        "dev_reserved_MiB": _search(t, r"Device reserved memory\s*:\s*([0-9.]+)"),
+        "dev_peak_reserved_MiB": _search(t, r"Device peak reserved memory\s*:\s*([0-9.]+)"),
         "arg_MiB":        _search(t, r"Argument size\s*:\s*([0-9.]+)"),
         "out_MiB":        _search(t, r"Output size\s*:\s*([0-9.]+)"),
         "temp_MiB":       _search(t, r"Temp size\s*:\s*([0-9.]+)"),
         "compiled_peak_MiB": _search(t, r"Peak memory\s*:\s*([0-9.]+)"),
         "host_rss_MiB":   _search(t, r"Host peak RSS\s*:\s*([0-9.]+)"),
     }
+    mem["loop_footprint_MiB"], mem["loop_footprint_src"] = jax_loop_footprint(mem)
+    return mem
 
 
 def parse_torch_mem(path: Path):
@@ -139,11 +170,26 @@ def parse_torch_mem(path: Path):
     }
 
 
+def _as_tag_list(tag):
+    """Accept one filename tag or a priority-ordered tuple of candidates.
+
+    The TPU logs are tagged ``TPUv5`` by JAX but ``TPU`` by PyTorch, so the
+    figure scripts pass both and each lookup takes the first file that exists.
+    """
+    return [tag] if isinstance(tag, str) else list(tag)
+
+
+def _resolve(make_path, tags):
+    """First existing ``make_path(tag)`` over `tags` (else the first candidate)."""
+    paths = [make_path(t) for t in tags]
+    return next((q for q in paths if q.exists()), paths[0])
+
+
 def collect(sha_set: str = DEFAULT_SET, arch_map: dict | None = None,
             base: Path | None = None):
     """Collect vlp1d_1v results.
 
-    ``arch_map`` ({arch: (sha7, filename tag)}) and ``base`` override the named
+    ``arch_map`` ({arch: (sha7, filename tag or tuple of tags)}) and ``base`` override the named
     ``sha_set`` and the module-level measurements root; the figure scripts use
     them to read the repository's ``artifact/vlasov1d_1v`` tree instead.
     """
@@ -155,25 +201,29 @@ def collect(sha_set: str = DEFAULT_SET, arch_map: dict | None = None,
            "sha_set": sha_set,
            "sizes": SIZES, "arch": {a: s for a, (s, _) in arch_map.items()}}
     for arch, (sha, tag) in arch_map.items():
+        tags = _as_tag_list(tag)
         for prec in ("float32", "float64"):
             fpshort = "fp32" if prec == "float32" else "fp64"
             for n in SIZES:
                 # JAX (solver2)
-                p = base / "jax" / sha / f"vlp1d_1v_{tag}_{prec}_N{n}_solver{JAX_SOLVER}.txt"
+                p = _resolve(lambda t: base / "jax" / sha /
+                             f"vlp1d_1v_{t}_{prec}_N{n}_solver{JAX_SOLVER}.txt", tags)
                 perf = parse_perf(p, prec, n)
                 if perf:
                     out["jax"][f"{arch}|{prec}|{n}"] = {
                         **perf, "n": n, "arch": arch, "prec": prec,
                         "eff": perf["bw"] / PEAK[arch], "mem": parse_jax_mem(p)}
                 # PyTorch (solver2)
-                p = base / "pytorch" / sha / f"vlp1d_1v_{tag}_{prec}_N{n}_solver{TORCH_SOLVER}.txt"
+                p = _resolve(lambda t: base / "pytorch" / sha /
+                             f"vlp1d_1v_{t}_{prec}_N{n}_solver{TORCH_SOLVER}.txt", tags)
                 perf = parse_perf(p, prec, n)
                 if perf:
                     out["pytorch"][f"{arch}|{prec}|{n}"] = {
                         **perf, "n": n, "arch": arch, "prec": prec,
                         "eff": perf["bw"] / PEAK[arch], "mem": parse_torch_mem(p)}
                 # Kokkos (solver1) — filename uses fp32/fp64 tag, no mem block
-                p = base / "kokkos" / sha / f"vlp1d_1v_{tag}_{fpshort}_N{n}_solver{KOKKOS_SOLVER}.txt"
+                p = _resolve(lambda t: base / "kokkos" / sha /
+                             f"vlp1d_1v_{t}_{fpshort}_N{n}_solver{KOKKOS_SOLVER}.txt", tags)
                 perf = parse_perf(p, prec, n)
                 if perf:
                     out["kokkos"][f"{arch}|{prec}|{n}"] = {

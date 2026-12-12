@@ -1,0 +1,110 @@
+Graph Count: 1
+Graph Break Count: 0
+Op Count: 15
+Break Reasons:
+Ops per Graph:
+  Ops 1:
+    <built-in method roll of type object at 0x4000420ac4a0>
+    <built-in method roll of type object at 0x4000420ac4a0>
+    <built-in method roll of type object at 0x4000420ac4a0>
+    <built-in method roll of type object at 0x4000420ac4a0>
+    <built-in method roll of type object at 0x4000420ac4a0>
+    <built-in method roll of type object at 0x4000420ac4a0>
+    <built-in function add>
+    <built-in function add>
+    <built-in function add>
+    <built-in function add>
+    <built-in function add>
+    <built-in function mul>
+    <built-in function sub>
+    <built-in function mul>
+    <built-in function add>
+Out Guards:
+  Guard 1:
+    Name: ''
+    Source: global
+    Create Function: DETERMINISTIC_ALGORITHMS
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 2:
+    Name: "L['u']"
+    Source: local
+    Create Function: TENSOR_MATCH
+    Guard Types: ['TENSOR_MATCH']
+    Code List: ["hasattr(L['u'], '_dynamo_dynamic_indices') == False"]
+    Object Weakref: <weakref at 0x4001d7fd1d00; to 'Tensor' at 0x4001d72f0370>
+    Guarded Class Weakref: <weakref at 0x4001b6dd6610; to 'torch._C._TensorMeta' at 0xaaaae055c2a0 (Tensor)>
+  Guard 3:
+    Name: "G['torch']"
+    Source: global
+    Create Function: FUNCTION_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'], 70369621347920)"]
+    Object Weakref: <weakref at 0x4004039ca520; to 'module' at 0x400034488e50>
+    Guarded Class Weakref: <weakref at 0x400034317010; to 'type' at 0xaaaac35850a8 (module)>
+  Guard 4:
+    Name: "L['coeff']"
+    Source: local
+    Create Function: CONSTANT_MATCH
+    Guard Types: ['EQUALS_MATCH']
+    Code List: ["L['coeff'] == 0.13280370182368498"]
+    Object Weakref: None
+    Guarded Class Weakref: <weakref at 0x4000342fa390; to 'type' at 0xaaaac357ec40 (float)>
+  Guard 5:
+    Name: "G['torch'].roll"
+    Source: global
+    Create Function: FUNCTION_MATCH
+    Guard Types: ['ID_MATCH']
+    Code List: ["___check_obj_id(G['torch'].roll, 70369629865280)"]
+    Object Weakref: <weakref at 0x4004039ca700; to 'builtin_function_or_method' at 0x400034ca8540>
+    Guarded Class Weakref: <weakref at 0x4000342e44a0; to 'type' at 0xaaaac3584d50 (builtin_function_or_method)>
+  Guard 6:
+    Name: ''
+    Source: global
+    Create Function: TORCH_FUNCTION_STATE
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 7:
+    Name: ''
+    Source: global
+    Create Function: AUTOGRAD_SAVED_TENSORS_HOOKS
+    Guard Types: ['AUTOGRAD_SAVED_TENSORS_HOOKS']
+    Code List: ['torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None']
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 8:
+    Name: ''
+    Source: shape_env
+    Create Function: SHAPE_ENV
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 9:
+    Name: ''
+    Source: global
+    Create Function: DEFAULT_DEVICE
+    Guard Types: ['DEFAULT_DEVICE']
+    Code List: ['utils_device.CURRENT_DEVICE == None']
+    Object Weakref: None
+    Guarded Class Weakref: None
+  Guard 10:
+    Name: ''
+    Source: global
+    Create Function: GRAD_MODE
+    Guard Types: None
+    Code List: None
+    Object Weakref: None
+    Guarded Class Weakref: None
+Compile Times: TorchDynamo compilation metrics:
+Function, Runtimes (s)
+_compile.compile_inner, 0.0425
+compile_attempt_0, 0.0363
+bytecode_tracing, 0.0258
+OutputGraph.call_user_compiler, 0.0001
+build_guards, 0.0045
+gc, 0.0003

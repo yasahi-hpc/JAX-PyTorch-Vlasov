@@ -1,0 +1,516 @@
+let jaxpr = { lambda ; a:f32[32] b:i32[6] c:f32[32] d:f32[32,1] e:f32[1,17] f:f32[32,17]
+    g:i32[] h:f32[32,32,32,32] i:f32[32,32] j:f32[32,32]. let
+    k:i32[] = add g 1:i32[]
+    l:f32[1,32,1] = broadcast_in_dim[broadcast_dimensions=(1,)] a
+    m:f32[32,32,32,32] = transpose[permutation=(1, 2, 3, 0)] h
+    n:f32[32768,32] = reshape[
+      dimensions=None
+      new_sizes=(32768, 32)
+      sharding=None
+    ] m
+    o:f32[32,32,32] = broadcast_in_dim[broadcast_dimensions=(0, 1, 2)] l
+    p:f32[32768] = reshape[dimensions=None new_sizes=(32768,) sharding=None] o
+    q:f32[32768,32] = jit[name=advect_1d_vectorized jaxpr=advect_1d_vectorized] n
+      p 0.025:f32[] 0.39269908169872414:f32[] b
+    r:f32[32,32,32,32] = reshape[
+      dimensions=None
+      new_sizes=(32, 32, 32, 32)
+      sharding=None
+    ] q
+    s:f32[32,32,32,32] = transpose[permutation=(3, 0, 1, 2)] r
+    t:f32[1,1,32] = broadcast_in_dim[broadcast_dimensions=(2,)] c
+    u:f32[32,32,32,32] = transpose[permutation=(0, 2, 3, 1)] s
+    v:f32[32768,32] = reshape[
+      dimensions=None
+      new_sizes=(32768, 32)
+      sharding=None
+    ] u
+    w:f32[32,32,32] = broadcast_in_dim[broadcast_dimensions=(0, 1, 2)] t
+    x:f32[32768] = reshape[dimensions=None new_sizes=(32768,) sharding=None] w
+    y:f32[32768,32] = jit[name=advect_1d_vectorized jaxpr=advect_1d_vectorized] v
+      x 0.025:f32[] 0.39269908169872414:f32[] b
+    z:f32[32,32,32,32] = reshape[
+      dimensions=None
+      new_sizes=(32, 32, 32, 32)
+      sharding=None
+    ] y
+    ba:f32[32,32,32,32] = transpose[permutation=(0, 3, 1, 2)] z
+    bb:f32[32,32] bc:f32[32,32] bd:f32[32,32] be:f32[32,32] = jit[
+      name=solve_poisson
+      jaxpr=solve_poisson
+    ] ba d e f 0.3225806451612903:f32[] 0.3225806451612903:f32[]
+    bf:f32[32,32,1] = broadcast_in_dim[broadcast_dimensions=(0, 1)] bb
+    bg:f32[32,32,32,32] = transpose[permutation=(0, 1, 3, 2)] ba
+    bh:f32[32768,32] = reshape[
+      dimensions=None
+      new_sizes=(32768, 32)
+      sharding=None
+    ] bg
+    bi:f32[32,32,32] = broadcast_in_dim[broadcast_dimensions=(0, 1, 2)] bf
+    bj:f32[32768] = reshape[dimensions=None new_sizes=(32768,) sharding=None] bi
+    bk:f32[32768,32] = jit[
+      name=advect_1d_vectorized
+      jaxpr=advect_1d_vectorized1
+    ] bh bj 0.05:f32[] 0.3225806451612903:f32[] b
+    bl:f32[32,32,32,32] = reshape[
+      dimensions=None
+      new_sizes=(32, 32, 32, 32)
+      sharding=None
+    ] bk
+    bm:f32[32,32,32,32] = transpose[permutation=(0, 1, 3, 2)] bl
+    bn:f32[32,32,1] = broadcast_in_dim[broadcast_dimensions=(0, 1)] bc
+    bo:f32[32768,32] = reshape[
+      dimensions=None
+      new_sizes=(32768, 32)
+      sharding=None
+    ] bm
+    bp:f32[32,32,32] = broadcast_in_dim[broadcast_dimensions=(0, 1, 2)] bn
+    bq:f32[32768] = reshape[dimensions=None new_sizes=(32768,) sharding=None] bp
+    br:f32[32768,32] = jit[
+      name=advect_1d_vectorized
+      jaxpr=advect_1d_vectorized1
+    ] bo bq 0.05:f32[] 0.3225806451612903:f32[] b
+    bs:f32[32,32,32,32] = reshape[
+      dimensions=None
+      new_sizes=(32, 32, 32, 32)
+      sharding=None
+    ] br
+    bt:f32[1,1,32] = broadcast_in_dim[broadcast_dimensions=(2,)] c
+    bu:f32[32,32,32,32] = transpose[permutation=(0, 2, 3, 1)] bs
+    bv:f32[32768,32] = reshape[
+      dimensions=None
+      new_sizes=(32768, 32)
+      sharding=None
+    ] bu
+    bw:f32[32,32,32] = broadcast_in_dim[broadcast_dimensions=(0, 1, 2)] bt
+    bx:f32[32768] = reshape[dimensions=None new_sizes=(32768,) sharding=None] bw
+    by:f32[32768,32] = jit[name=advect_1d_vectorized jaxpr=advect_1d_vectorized] bv
+      bx 0.025:f32[] 0.39269908169872414:f32[] b
+    bz:f32[32,32,32,32] = reshape[
+      dimensions=None
+      new_sizes=(32, 32, 32, 32)
+      sharding=None
+    ] by
+    ca:f32[32,32,32,32] = transpose[permutation=(0, 3, 1, 2)] bz
+    cb:f32[1,32,1] = broadcast_in_dim[broadcast_dimensions=(1,)] a
+    cc:f32[32,32,32,32] = transpose[permutation=(1, 2, 3, 0)] ca
+    cd:f32[32768,32] = reshape[
+      dimensions=None
+      new_sizes=(32768, 32)
+      sharding=None
+    ] cc
+    ce:f32[32,32,32] = broadcast_in_dim[broadcast_dimensions=(0, 1, 2)] cb
+    cf:f32[32768] = reshape[dimensions=None new_sizes=(32768,) sharding=None] ce
+    cg:f32[32768,32] = jit[name=advect_1d_vectorized jaxpr=advect_1d_vectorized] cd
+      cf 0.025:f32[] 0.39269908169872414:f32[] b
+    ch:f32[32,32,32,32] = reshape[
+      dimensions=None
+      new_sizes=(32, 32, 32, 32)
+      sharding=None
+    ] cg
+    ci:f32[32,32,32,32] = transpose[permutation=(3, 0, 1, 2)] ch
+  in (k, ci, bd, be) } in
+let advect_1d_vectorized = { lambda ; cj:f32[32768,32] ck:f32[32768] cl:f32[] cm:f32[]
+    cn:i32[6]. let
+    co:i32[32] = iota[dimension=0 dtype=int32 shape=(32,) sharding=None] 
+    cp:f32[32768,1] = broadcast_in_dim[broadcast_dimensions=(0,)] ck
+    cq:f32[] = convert_element_type[new_dtype=float32 weak_type=False] cl
+    cr:f32[32768,1] = mul cp cq
+    cs:f32[] = convert_element_type[new_dtype=float32 weak_type=False] cm
+    ct:f32[32768,1] = div cr cs
+    cu:f32[32768,1] = floor ct
+    cv:f32[32768,1] = sub ct cu
+    cw:f32[32768,1] = sub 1.0:f32[] cv
+    cx:i32[1,32] = broadcast_in_dim[broadcast_dimensions=(1,)] co
+    cy:i32[32768,1] = convert_element_type[new_dtype=int32 weak_type=False] cu
+    cz:i32[32768,32] = sub cx cy
+    da:i32[32768,32] = sub cz 1:i32[]
+    db:i32[32768,32,1] = broadcast_in_dim[broadcast_dimensions=(0, 1)] da
+    dc:i32[1,1,6] = broadcast_in_dim[broadcast_dimensions=(2,)] cn
+    dd:i32[32768,32,6] = add db dc
+    de:i32[32768,32,6] = jit[name=remainder jaxpr=remainder] dd 32:i32[]
+    df:i32[32768] = iota[dimension=0 dtype=int32 shape=(32768,) sharding=None] 
+    dg:i32[32768,1,1] = broadcast_in_dim[broadcast_dimensions=(0,)] df
+    dh:i32[32768,1,1] = mul dg 32:i32[]
+    di:i32[32768,32,6] = add dh de
+    dj:f32[1048576] = reshape[
+      dimensions=None
+      new_sizes=(1048576,)
+      sharding=None
+    ] cj
+    dk:i32[6291456] = reshape[
+      dimensions=None
+      new_sizes=(6291456,)
+      sharding=None
+    ] di
+    dl:bool[6291456] = lt dk 0:i32[]
+    dm:i32[6291456] = add dk 1048576:i32[]
+    dn:i32[6291456] = select_n dl dk dm
+    do:i32[6291456,1] = broadcast_in_dim[broadcast_dimensions=(0,)] dn
+    dp:f32[6291456] = gather[
+      dimension_numbers=GatherDimensionNumbers(offset_dims=(), collapsed_slice_dims=(0,), start_index_map=(0,), operand_batching_dims=(), start_indices_batching_dims=())
+      fill_value=None
+      indices_are_sorted=False
+      mode=GatherScatterMode.PROMISE_IN_BOUNDS
+      slice_sizes=(1,)
+      unique_indices=False
+    ] dj do
+    dq:f32[32768,32,6] = reshape[
+      dimensions=None
+      new_sizes=(32768, 32, 6)
+      sharding=None
+    ] dp
+    dr:f32[32768,1] = mul cw cw
+    ds:f32[32768,1] = mul dr cw
+    dt:f32[32768,1] = mul ds cw
+    du:f32[32768,1] = mul dt cw
+    dv:f32[32768,1] = div cw 20.0:f32[]
+    dw:f32[32768,1] = div dr 24.0:f32[]
+    dx:f32[32768,1] = sub dv dw
+    dy:f32[32768,1] = div ds 24.0:f32[]
+    dz:f32[32768,1] = sub dx dy
+    ea:f32[32768,1] = div dt 24.0:f32[]
+    eb:f32[32768,1] = add dz ea
+    ec:f32[32768,1] = div du 120.0:f32[]
+    ed:f32[32768,1] = sub eb ec
+    ee:f32[32768,1] = div cw 2.0:f32[]
+    ef:f32[32768,1] = neg ee
+    eg:f32[32768,1] = mul 2.0:f32[] dr
+    eh:f32[32768,1] = div eg 3.0:f32[]
+    ei:f32[32768,1] = add ef eh
+    ej:f32[32768,1] = div ds 24.0:f32[]
+    ek:f32[32768,1] = sub ei ej
+    el:f32[32768,1] = div dt 6.0:f32[]
+    em:f32[32768,1] = sub ek el
+    en:f32[32768,1] = div du 24.0:f32[]
+    eo:f32[32768,1] = add em en
+    ep:f32[32768,1] = div cw 3.0:f32[]
+    eq:f32[32768,1] = sub 1.0:f32[] ep
+    er:f32[32768,1] = mul 5.0:f32[] dr
+    es:f32[32768,1] = div er 4.0:f32[]
+    et:f32[32768,1] = sub eq es
+    eu:f32[32768,1] = mul 5.0:f32[] ds
+    ev:f32[32768,1] = div eu 12.0:f32[]
+    ew:f32[32768,1] = add et ev
+    ex:f32[32768,1] = div dt 4.0:f32[]
+    ey:f32[32768,1] = add ew ex
+    ez:f32[32768,1] = div du 12.0:f32[]
+    fa:f32[32768,1] = sub ey ez
+    fb:f32[32768,1] = mul 2.0:f32[] dr
+    fc:f32[32768,1] = div fb 3.0:f32[]
+    fd:f32[32768,1] = add cw fc
+    fe:f32[32768,1] = mul 7.0:f32[] ds
+    ff:f32[32768,1] = div fe 12.0:f32[]
+    fg:f32[32768,1] = sub fd ff
+    fh:f32[32768,1] = div dt 6.0:f32[]
+    fi:f32[32768,1] = sub fg fh
+    fj:f32[32768,1] = div du 12.0:f32[]
+    fk:f32[32768,1] = add fi fj
+    fl:f32[32768,1] = div cw 4.0:f32[]
+    fm:f32[32768,1] = neg fl
+    fn:f32[32768,1] = div dr 24.0:f32[]
+    fo:f32[32768,1] = sub fm fn
+    fp:f32[32768,1] = mul 7.0:f32[] ds
+    fq:f32[32768,1] = div fp 24.0:f32[]
+    fr:f32[32768,1] = add fo fq
+    fs:f32[32768,1] = div dt 24.0:f32[]
+    ft:f32[32768,1] = add fr fs
+    fu:f32[32768,1] = div du 24.0:f32[]
+    fv:f32[32768,1] = sub ft fu
+    fw:f32[32768,1] = div cw 30.0:f32[]
+    fx:f32[32768,1] = div ds 24.0:f32[]
+    fy:f32[32768,1] = sub fw fx
+    fz:f32[32768,1] = div du 120.0:f32[]
+    ga:f32[32768,1] = add fy fz
+    gb:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 1)
+      start_indices=(0, 0, 0)
+      strides=None
+    ] dq
+    gc:f32[32768,32] = squeeze[dimensions=(2,)] gb
+    gd:f32[32768,32] = mul ed gc
+    ge:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 2)
+      start_indices=(0, 0, 1)
+      strides=None
+    ] dq
+    gf:f32[32768,32] = squeeze[dimensions=(2,)] ge
+    gg:f32[32768,32] = mul eo gf
+    gh:f32[32768,32] = add gd gg
+    gi:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 3)
+      start_indices=(0, 0, 2)
+      strides=None
+    ] dq
+    gj:f32[32768,32] = squeeze[dimensions=(2,)] gi
+    gk:f32[32768,32] = mul fa gj
+    gl:f32[32768,32] = add gh gk
+    gm:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 4)
+      start_indices=(0, 0, 3)
+      strides=None
+    ] dq
+    gn:f32[32768,32] = squeeze[dimensions=(2,)] gm
+    go:f32[32768,32] = mul fk gn
+    gp:f32[32768,32] = add gl go
+    gq:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 5)
+      start_indices=(0, 0, 4)
+      strides=None
+    ] dq
+    gr:f32[32768,32] = squeeze[dimensions=(2,)] gq
+    gs:f32[32768,32] = mul fv gr
+    gt:f32[32768,32] = add gp gs
+    gu:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 6)
+      start_indices=(0, 0, 5)
+      strides=None
+    ] dq
+    gv:f32[32768,32] = squeeze[dimensions=(2,)] gu
+    gw:f32[32768,32] = mul ga gv
+    gx:f32[32768,32] = add gt gw
+  in (gx,) } in
+let solve_poisson = { lambda ; gy:f32[32,32,32,32] gz:f32[32,1] ha:f32[1,17] hb:f32[32,17]
+    hc:f32[] hd:f32[]. let
+    he:f32[32,32] = reduce_sum[axes=(2, 3) out_sharding=None] gy
+    hf:f32[] = convert_element_type[new_dtype=float32 weak_type=False] hc
+    hg:f32[32,32] = mul he hf
+    hh:f32[] = convert_element_type[new_dtype=float32 weak_type=False] hd
+    hi:f32[32,32] = mul hg hh
+    hj:f32[32,32] = sub hi 1.0:f32[]
+    hk:c64[32,17] = jit[
+      name=fft
+      jaxpr={ lambda ; hj:f32[32,32]. let
+          hk:c64[32,17] = fft[fft_lengths=(32, 32) fft_type=2] hj
+        in (hk,) }
+    ] hj
+    hl:c64[32,17] = convert_element_type[new_dtype=complex64 weak_type=False] hb
+    hm:c64[32,17] = mul hk hl
+    hn:f32[32,32] = jit[name=fft jaxpr=fft] hm
+    ho:c64[32,1] = convert_element_type[new_dtype=complex64 weak_type=False] gz
+    hp:c64[32,1] = mul (-0-1j):c64[] ho
+    hq:c64[32,17] = mul hp hm
+    hr:c64[1,17] = convert_element_type[new_dtype=complex64 weak_type=False] ha
+    hs:c64[1,17] = mul (-0-1j):c64[] hr
+    ht:c64[32,17] = mul hs hm
+    hu:f32[32,32] = jit[name=fft jaxpr=fft] hq
+    hv:f32[32,32] = jit[name=fft jaxpr=fft] ht
+  in (hu, hv, hj, hn) } in
+let advect_1d_vectorized1 = { lambda ; hw:f32[32768,32] hx:f32[32768] hy:f32[] hz:f32[]
+    ia:i32[6]. let
+    ib:i32[32] = iota[dimension=0 dtype=int32 shape=(32,) sharding=None] 
+    ic:f32[32768,1] = broadcast_in_dim[broadcast_dimensions=(0,)] hx
+    id:f32[] = convert_element_type[new_dtype=float32 weak_type=False] hy
+    ie:f32[32768,1] = mul ic id
+    if:f32[] = convert_element_type[new_dtype=float32 weak_type=False] hz
+    ig:f32[32768,1] = div ie if
+    ih:f32[32768,1] = floor ig
+    ii:f32[32768,1] = sub ig ih
+    ij:f32[32768,1] = sub 1.0:f32[] ii
+    ik:i32[1,32] = broadcast_in_dim[broadcast_dimensions=(1,)] ib
+    il:i32[32768,1] = convert_element_type[new_dtype=int32 weak_type=False] ih
+    im:i32[32768,32] = sub ik il
+    in:i32[32768,32] = sub im 1:i32[]
+    io:i32[32768,32,1] = broadcast_in_dim[broadcast_dimensions=(0, 1)] in
+    ip:i32[1,1,6] = broadcast_in_dim[broadcast_dimensions=(2,)] ia
+    iq:i32[32768,32,6] = add io ip
+    ir:bool[32768,32,6] = ge iq 0:i32[]
+    is:bool[32768,32,6] = lt iq 32:i32[]
+    it:bool[32768,32,6] = and ir is
+    iu:i32[32768,32,6] = jit[name=clip jaxpr=clip] iq 0:i32[] 31:i32[]
+    iv:i32[32768] = iota[dimension=0 dtype=int32 shape=(32768,) sharding=None] 
+    iw:i32[32768,1,1] = broadcast_in_dim[broadcast_dimensions=(0,)] iv
+    ix:i32[32768,1,1] = mul iw 32:i32[]
+    iy:i32[32768,32,6] = add ix iu
+    iz:f32[1048576] = reshape[
+      dimensions=None
+      new_sizes=(1048576,)
+      sharding=None
+    ] hw
+    ja:i32[6291456] = reshape[
+      dimensions=None
+      new_sizes=(6291456,)
+      sharding=None
+    ] iy
+    jb:bool[6291456] = lt ja 0:i32[]
+    jc:i32[6291456] = add ja 1048576:i32[]
+    jd:i32[6291456] = select_n jb ja jc
+    je:i32[6291456,1] = broadcast_in_dim[broadcast_dimensions=(0,)] jd
+    jf:f32[6291456] = gather[
+      dimension_numbers=GatherDimensionNumbers(offset_dims=(), collapsed_slice_dims=(0,), start_index_map=(0,), operand_batching_dims=(), start_indices_batching_dims=())
+      fill_value=None
+      indices_are_sorted=False
+      mode=GatherScatterMode.PROMISE_IN_BOUNDS
+      slice_sizes=(1,)
+      unique_indices=False
+    ] iz je
+    jg:f32[32768,32,6] = reshape[
+      dimensions=None
+      new_sizes=(32768, 32, 6)
+      sharding=None
+    ] jf
+    jh:f32[32768,32,6] = jit[name=_where jaxpr=_where] it jg 0.0:f32[]
+    ji:f32[32768,1] = mul ij ij
+    jj:f32[32768,1] = mul ji ij
+    jk:f32[32768,1] = mul jj ij
+    jl:f32[32768,1] = mul jk ij
+    jm:f32[32768,1] = div ij 20.0:f32[]
+    jn:f32[32768,1] = div ji 24.0:f32[]
+    jo:f32[32768,1] = sub jm jn
+    jp:f32[32768,1] = div jj 24.0:f32[]
+    jq:f32[32768,1] = sub jo jp
+    jr:f32[32768,1] = div jk 24.0:f32[]
+    js:f32[32768,1] = add jq jr
+    jt:f32[32768,1] = div jl 120.0:f32[]
+    ju:f32[32768,1] = sub js jt
+    jv:f32[32768,1] = div ij 2.0:f32[]
+    jw:f32[32768,1] = neg jv
+    jx:f32[32768,1] = mul 2.0:f32[] ji
+    jy:f32[32768,1] = div jx 3.0:f32[]
+    jz:f32[32768,1] = add jw jy
+    ka:f32[32768,1] = div jj 24.0:f32[]
+    kb:f32[32768,1] = sub jz ka
+    kc:f32[32768,1] = div jk 6.0:f32[]
+    kd:f32[32768,1] = sub kb kc
+    ke:f32[32768,1] = div jl 24.0:f32[]
+    kf:f32[32768,1] = add kd ke
+    kg:f32[32768,1] = div ij 3.0:f32[]
+    kh:f32[32768,1] = sub 1.0:f32[] kg
+    ki:f32[32768,1] = mul 5.0:f32[] ji
+    kj:f32[32768,1] = div ki 4.0:f32[]
+    kk:f32[32768,1] = sub kh kj
+    kl:f32[32768,1] = mul 5.0:f32[] jj
+    km:f32[32768,1] = div kl 12.0:f32[]
+    kn:f32[32768,1] = add kk km
+    ko:f32[32768,1] = div jk 4.0:f32[]
+    kp:f32[32768,1] = add kn ko
+    kq:f32[32768,1] = div jl 12.0:f32[]
+    kr:f32[32768,1] = sub kp kq
+    ks:f32[32768,1] = mul 2.0:f32[] ji
+    kt:f32[32768,1] = div ks 3.0:f32[]
+    ku:f32[32768,1] = add ij kt
+    kv:f32[32768,1] = mul 7.0:f32[] jj
+    kw:f32[32768,1] = div kv 12.0:f32[]
+    kx:f32[32768,1] = sub ku kw
+    ky:f32[32768,1] = div jk 6.0:f32[]
+    kz:f32[32768,1] = sub kx ky
+    la:f32[32768,1] = div jl 12.0:f32[]
+    lb:f32[32768,1] = add kz la
+    lc:f32[32768,1] = div ij 4.0:f32[]
+    ld:f32[32768,1] = neg lc
+    le:f32[32768,1] = div ji 24.0:f32[]
+    lf:f32[32768,1] = sub ld le
+    lg:f32[32768,1] = mul 7.0:f32[] jj
+    lh:f32[32768,1] = div lg 24.0:f32[]
+    li:f32[32768,1] = add lf lh
+    lj:f32[32768,1] = div jk 24.0:f32[]
+    lk:f32[32768,1] = add li lj
+    ll:f32[32768,1] = div jl 24.0:f32[]
+    lm:f32[32768,1] = sub lk ll
+    ln:f32[32768,1] = div ij 30.0:f32[]
+    lo:f32[32768,1] = div jj 24.0:f32[]
+    lp:f32[32768,1] = sub ln lo
+    lq:f32[32768,1] = div jl 120.0:f32[]
+    lr:f32[32768,1] = add lp lq
+    ls:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 1)
+      start_indices=(0, 0, 0)
+      strides=None
+    ] jh
+    lt:f32[32768,32] = squeeze[dimensions=(2,)] ls
+    lu:f32[32768,32] = mul ju lt
+    lv:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 2)
+      start_indices=(0, 0, 1)
+      strides=None
+    ] jh
+    lw:f32[32768,32] = squeeze[dimensions=(2,)] lv
+    lx:f32[32768,32] = mul kf lw
+    ly:f32[32768,32] = add lu lx
+    lz:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 3)
+      start_indices=(0, 0, 2)
+      strides=None
+    ] jh
+    ma:f32[32768,32] = squeeze[dimensions=(2,)] lz
+    mb:f32[32768,32] = mul kr ma
+    mc:f32[32768,32] = add ly mb
+    md:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 4)
+      start_indices=(0, 0, 3)
+      strides=None
+    ] jh
+    me:f32[32768,32] = squeeze[dimensions=(2,)] md
+    mf:f32[32768,32] = mul lb me
+    mg:f32[32768,32] = add mc mf
+    mh:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 5)
+      start_indices=(0, 0, 4)
+      strides=None
+    ] jh
+    mi:f32[32768,32] = squeeze[dimensions=(2,)] mh
+    mj:f32[32768,32] = mul lm mi
+    mk:f32[32768,32] = add mg mj
+    ml:f32[32768,32,1] = slice[
+      limit_indices=(32768, 32, 6)
+      start_indices=(0, 0, 5)
+      strides=None
+    ] jh
+    mm:f32[32768,32] = squeeze[dimensions=(2,)] ml
+    mn:f32[32768,32] = mul lr mm
+    mo:f32[32768,32] = add mk mn
+  in (mo,) } in
+let remainder = { lambda ; mp:i32[32768,32,6] mq:i32[]. let
+    mr:i32[] = convert_element_type[new_dtype=int32 weak_type=False] mq
+    ms:bool[] = eq mr 0:i32[]
+    mt:i32[] = jit[name=_where jaxpr=_where1] ms 1:i32[] mr
+    mu:i32[32768,32,6] = rem mp mt
+    mv:bool[32768,32,6] = ne mu 0:i32[]
+    mw:bool[32768,32,6] = lt mu 0:i32[]
+    mx:bool[] = lt mt 0:i32[]
+    my:bool[32768,32,6] = ne mw mx
+    mz:bool[32768,32,6] = and my mv
+    na:i32[32768,32,6] = add mu mt
+    nb:i32[32768,32,6] = select_n mz mu na
+  in (nb,) } in
+let fft = { lambda ; nc:c64[32,17]. let
+    nd:f32[32,32] = fft[fft_lengths=(32, 32) fft_type=3] nc
+  in (nd,) } in
+let clip = { lambda ; ne:i32[32768,32,6] nf:i32[] ng:i32[]. let
+    nh:i32[] = convert_element_type[new_dtype=int32 weak_type=False] nf
+    ni:i32[32768,32,6] = max nh ne
+    nj:i32[] = convert_element_type[new_dtype=int32 weak_type=False] ng
+    nk:i32[32768,32,6] = min nj ni
+  in (nk,) } in
+let _where = { lambda ; nl:bool[32768,32,6] nm:f32[32768,32,6] nn:f32[]. let
+    no:f32[] = convert_element_type[new_dtype=float32 weak_type=False] nn
+    np:f32[32768,32,6] = broadcast_in_dim no
+    nq:f32[32768,32,6] = select_n nl np nm
+  in (nq,) } in
+let _where1 = { lambda ; nr:bool[] ns:i32[] nt:i32[]. let
+    nu:i32[] = select_n nr nt ns
+  in (nu,) } in
+{ lambda ; nv:f32[32] nw:f32[32] nx:f32[32] ny:f32[32] nz:f32[32,1] oa:f32[1,17]
+    ob:f32[32,17] oc:i32[6] od:f32[32,32] oe:f32[32,32] of:f32[32,32,32,32] og:f32[32,32]
+    oh:f32[] oi:i32[]. let
+    oj:f32[32] ok:f32[32] ol:f32[32] om:f32[32] on:f32[32,1] oo:f32[1,17] op:f32[32,17]
+      oq:i32[6] or:f32[32,32] os:f32[32,32] ot:f32[32,32,32,32] ow:f32[32,32] ou:f32[]
+      ov:i32[] = jit[
+      name=run_chunk
+      jaxpr={ lambda ol:f32[32] oq:i32[6] om:f32[32] on:f32[32,1] oo:f32[1,17] op:f32[32,17]
+          oj:f32[32] ok:f32[32]; nv:f32[32] nw:f32[32] nx:f32[32] ny:f32[32] nz:f32[32,1]
+          oa:f32[1,17] ob:f32[32,17] oc:i32[6] od:f32[32,32] oe:f32[32,32] of:f32[32,32,32,32]
+          og:f32[32,32] oh:f32[] oi:i32[]. let
+          ox:i32[] ot:f32[32,32,32,32] or:f32[32,32] os:f32[32,32] = scan[
+            ft_in=((None, None, None, None, None, None), (None, None, None, None), ())
+            ft_out=((None, None, None, None), ())
+            jaxpr=jaxpr
+            length=3
+            reverse=False
+            unroll=1
+          ] ol oq om on oo op 0:i32[] of od oe
+          ou:f32[] = add oh 0.15000000000000002:f32[]
+          ov:i32[] = add oi 3:i32[]
+        in (oj, ok, ol, om, on, oo, op, oq, or, os, ot, og, ou, ov) }
+    ] nv nw nx ny nz oa ob oc od oe of og oh oi
+  in (oj, ok, ol, om, on, oo, op, oq, or, os, ot, ow, ou, ov) }

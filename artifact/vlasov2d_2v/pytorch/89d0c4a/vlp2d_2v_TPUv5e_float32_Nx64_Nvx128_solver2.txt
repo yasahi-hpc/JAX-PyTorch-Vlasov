@@ -1,0 +1,27 @@
+PyTorch version: 2.14.1+cpu
+Backend: TorchTPU 0.2.0, eager mode DEFER_NEVER
+Device: TPU v5e (tpu:0)
+Starting simulation on tpu with torch.float32 precision with Poisson solver and solver type vlasov_step_portable.
+Solver 2 X drift: block_roll + static rolls (TPU form)
+Grid: 64x64x128x128, Steps: 24, chunks: 0, diag_freq: 1000
+Warming up torch.compile...
+Warm-up steps: 2
+Compilation done. Starting timed run...
+Elapsed time: 0.993440 [s]
+Timing: best=0.993440 s, median=0.993650 s over 5 repeats of 24 steps (41.3933 ms/step)
+Device event time: median=0.993685 s (wall/device = 1.000)
+Plausibility (modelled): 84.30 GB/s = 9.8% of the 859.0 GB/s peak -> OK
+Correctness: OK (finite=True, max|f-f0|=4.749e-04, relative mass change=5.284e-07, L2 norm of f=5.747364502e+02)
+
+Memory statistics
+Allocated before benchmark : 266.05 MiB
+Reserved before benchmark  : 1781.52 MiB
+Peak allocated             : 6411.56 MiB
+Peak reserved              : 1781.52 MiB
+Baseline (memory pass)     : 266.51 MiB (1.04 f, f = 256.00 MiB)
+Working set (memory pass)  : 512.13 MiB (2.00 f, 3 synchronized steps)
+Device memory capacity     : 16126.00 MiB (peak device use = 50.8%)
+TPU raw memory_allocated before: 2047.57 MiB
+TPU raw max_memory_allocated   : 8193.08 MiB
+Note (TPU)                 : allocated = live tensors (active_bytes = memory_allocated - memory_reserved, comparable with CUDA); reserved = HBM temp of the loaded XLA programs, not a caching pool; raw = tensors + program temp (investigation/torch-tpu-testing.md 13.8)
+

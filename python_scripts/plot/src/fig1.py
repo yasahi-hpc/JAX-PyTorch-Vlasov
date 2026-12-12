@@ -8,7 +8,7 @@ per step), parsed directly from the artifact logs:
 
     artifact/heat3d/jax/<sha7>/heat3d_<arch>_float32_N<n>_solver<k>.txt
 
-with one SHA7 per architecture (H200 d875542, TPU v5e 7e1e001 by default; see
+with one SHA7 per architecture (H200 dfbb4ff, TPU v5e 89d0c4a by default; see
 fig_common.DEFAULT_SHAS). The artifact tree is located relative to this file, so
 no absolute paths are baked in.
 
@@ -69,12 +69,14 @@ FONT_TICK = 18
 FONT_LEGEND = 17
 
 
-def read_bandwidth(root: pathlib.Path, sha: str, tag: str, n: int, solver: int):
-    path = root / sha / f"heat3d_{tag}_float32_N{n}_solver{solver}.txt"
-    if not path.exists():
-        return None
-    m = BW_RE.search(path.read_text())
-    return float(m.group(1)) if m else None
+def read_bandwidth(root: pathlib.Path, sha: str, tag, n: int, solver: int):
+    """`tag` is a filename tag or a tuple of candidates (fig_common.ARCH_TAG)."""
+    for t in ([tag] if isinstance(tag, str) else tag):
+        path = root / sha / f"heat3d_{t}_float32_N{n}_solver{solver}.txt"
+        if path.exists():
+            m = BW_RE.search(path.read_text())
+            return float(m.group(1)) if m else None
+    return None
 
 
 def main() -> None:

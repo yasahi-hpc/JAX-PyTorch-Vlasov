@@ -1,0 +1,113 @@
+let heat_step_conv = { lambda ; a:f32[32,32,32] b:f32[] c:f32[1,1,3]. let
+    d:f32[32,32,32] = transpose[permutation=(1, 2, 0)] a
+    e:f32[1024,1,32] = reshape[
+      dimensions=None
+      new_sizes=(1024, 1, 32)
+      sharding=None
+    ] d
+    f:f32[1024,1,1] = slice[
+      limit_indices=(1024, 1, 32)
+      start_indices=(0, 0, 31)
+      strides=None
+    ] e
+    g:f32[1024,1,1] = slice[
+      limit_indices=(1024, 1, 1)
+      start_indices=(0, 0, 0)
+      strides=None
+    ] e
+    h:f32[1024,1,34] = concatenate[dimension=2] f e g
+    i:f32[1024,1,32] = conv_general_dilated[
+      batch_group_count=1
+      dimension_numbers=ConvDimensionNumbers(lhs_spec=(0, 1, 2), rhs_spec=(0, 1, 2), out_spec=(0, 1, 2))
+      feature_group_count=1
+      lhs_dilation=(1,)
+      out_sharding=None
+      padding=((0, 0),)
+      precision=None
+      preferred_element_type=None
+      rhs_dilation=(1,)
+      window_strides=(1,)
+    ] h c
+    j:f32[32,32,32] = reshape[
+      dimensions=None
+      new_sizes=(32, 32, 32)
+      sharding=None
+    ] i
+    k:f32[32,32,32] = transpose[permutation=(2, 0, 1)] j
+    l:f32[32,32,32] = transpose[permutation=(0, 2, 1)] a
+    m:f32[1024,1,32] = reshape[
+      dimensions=None
+      new_sizes=(1024, 1, 32)
+      sharding=None
+    ] l
+    n:f32[1024,1,1] = slice[
+      limit_indices=(1024, 1, 32)
+      start_indices=(0, 0, 31)
+      strides=None
+    ] m
+    o:f32[1024,1,1] = slice[
+      limit_indices=(1024, 1, 1)
+      start_indices=(0, 0, 0)
+      strides=None
+    ] m
+    p:f32[1024,1,34] = concatenate[dimension=2] n m o
+    q:f32[1024,1,32] = conv_general_dilated[
+      batch_group_count=1
+      dimension_numbers=ConvDimensionNumbers(lhs_spec=(0, 1, 2), rhs_spec=(0, 1, 2), out_spec=(0, 1, 2))
+      feature_group_count=1
+      lhs_dilation=(1,)
+      out_sharding=None
+      padding=((0, 0),)
+      precision=None
+      preferred_element_type=None
+      rhs_dilation=(1,)
+      window_strides=(1,)
+    ] p c
+    r:f32[32,32,32] = reshape[
+      dimensions=None
+      new_sizes=(32, 32, 32)
+      sharding=None
+    ] q
+    s:f32[32,32,32] = transpose[permutation=(0, 2, 1)] r
+    t:f32[32,32,32] = add k s
+    u:f32[1024,1,32] = reshape[
+      dimensions=None
+      new_sizes=(1024, 1, 32)
+      sharding=None
+    ] a
+    v:f32[1024,1,1] = slice[
+      limit_indices=(1024, 1, 32)
+      start_indices=(0, 0, 31)
+      strides=None
+    ] u
+    w:f32[1024,1,1] = slice[
+      limit_indices=(1024, 1, 1)
+      start_indices=(0, 0, 0)
+      strides=None
+    ] u
+    x:f32[1024,1,34] = concatenate[dimension=2] v u w
+    y:f32[1024,1,32] = conv_general_dilated[
+      batch_group_count=1
+      dimension_numbers=ConvDimensionNumbers(lhs_spec=(0, 1, 2), rhs_spec=(0, 1, 2), out_spec=(0, 1, 2))
+      feature_group_count=1
+      lhs_dilation=(1,)
+      out_sharding=None
+      padding=((0, 0),)
+      precision=None
+      preferred_element_type=None
+      rhs_dilation=(1,)
+      window_strides=(1,)
+    ] x c
+    z:f32[32,32,32] = reshape[
+      dimensions=None
+      new_sizes=(32, 32, 32)
+      sharding=None
+    ] y
+    ba:f32[32,32,32] = add t z
+    bb:f32[] = convert_element_type[new_dtype=float32 weak_type=False] b
+    bc:f32[32,32,32] = mul bb ba
+    bd:f32[32,32,32] = add a bc
+  in (bd,) } in
+{ lambda be:f32[1,1,3]; bf:f32[32,32,32] bg:f32[]. let
+    bh:f32[32,32,32] = jit[name=heat_step_conv jaxpr=heat_step_conv] bf bg be
+  in (bh,) }

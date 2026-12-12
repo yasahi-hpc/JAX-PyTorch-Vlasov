@@ -6,15 +6,76 @@ if os.environ.get("CXX") and "nvc" in os.environ["CXX"]:
     os.environ["CXX"] = "g++"
 
 import platform
+import gc
 import torch
 import torch._dynamo as dynamo
 import math
 import argparse
 import time
+import statistics
 import pathlib
 import xarray as xr
 import numpy as np
 from dataclasses import dataclass
+
+def get_device() -> torch.device:
+    if torch.cuda.is_available():
+        return torch.device('cuda')
+    elif hasattr(torch, 'xpu') and torch.xpu.is_available():
+        return torch.device('xpu')
+    elif hasattr(torch, 'tpu') and torch.accelerator.is_available():
+        return torch.device('tpu')
+    return torch.device('cpu')
+
+def tpu_device_name(idx: int) -> str:
+    """TorchTPU device name, e.g. 'TPU v5e'. torch.tpu.get_device_name is
+    deprecated in TorchTPU 0.2.1, so the device properties come first."""
+    try:
+        return str(torch.tpu.get_device_properties(idx).name)
+    except Exception:
+        pass
+    try:
+        return str(torch.tpu.get_device_name(idx))
+    except Exception:
+        return "TPU"
+
+def device_file_tag(device: torch.device) -> str:
+    """Device tag for output file names, without spaces: 'TPUv5e' on a TPU
+    v5e whichever name TorchTPU reports ('TPU v5e' or, as JAX does,
+    'TPU v5 lite'), else the device name without spaces (e.g. 'NVIDIAH200')."""
+    if device.type == 'tpu':
+        idx = device.index if device.index is not None else torch.accelerator.current_device_index()
+        name = tpu_device_name(idx).replace(" ", "")
+        if "v5lite" in name.lower() or "v5e" in name.lower():
+            return "TPUv5e"
+        return name
+    return get_device_label(device).split(" (")[0].replace(" ", "")
+
+def backend_info(device: torch.device) -> str:
+    """Log line with the TorchTPU version and execution mode (empty off TPU):
+    both change the timings, and the PyTorch version alone does not identify
+    the TPU stack."""
+    if device.type != 'tpu':
+        return ""
+    import importlib.metadata
+    version = getattr(torch.tpu, '__version__', None)
+    for dist in ('torch_tpu', 'torch-tpu', 'torchtpu'):
+        if version is not None:
+            break
+        try:
+            version = importlib.metadata.version(dist)
+        except Exception:
+            pass
+    try:
+        mode = torch.tpu.eager_mode
+        mode = mode() if callable(mode) else mode
+        mode = getattr(mode, 'name', mode)
+    except Exception:
+        mode = "unknown"
+    env = ", ".join(f"{k}={os.environ[k]}" for k in
+                    ('TORCH_TPU_DEFER_AND_FUSE', 'TORCH_TPU_LAUNCH_BLOCKING') if k in os.environ)
+    return (f"Backend: TorchTPU {version or 'unknown'}, eager mode {mode}"
+            + (f" ({env})" if env else "") + "\n")
 
 def get_device_label(device: torch.device) -> str:
     if device.type == 'cuda':
@@ -25,6 +86,9 @@ def get_device_label(device: torch.device) -> str:
         return f"{torch.xpu.get_device_name(idx)} (xpu:{idx})"
     elif device.type == 'mps':
         return "Apple Silicon (mps)"
+    elif device.type == 'tpu':
+        idx = device.index if device.index is not None else torch.accelerator.current_device_index()
+        return f"{tpu_device_name(idx)} (tpu:{idx})"
     else:
         cpu_name = platform.processor() or platform.machine()
         return f"{cpu_name} (cpu)"
@@ -36,12 +100,30 @@ def synchronize(device: torch.device):
         torch.mps.synchronize()
     elif device.type == 'xpu':
         torch.xpu.synchronize()
+    elif device.type == 'tpu':
+        # TorchTPU dispatches asynchronously in every eager mode and for
+        # compiled functions; this is the call that waits for the device.
+        torch.accelerator.synchronize()
 
 def reset_peak_memory(device: torch.device):
+    # Let queued work (e.g. the warm-up) finish first, so none of its
+    # allocations land after the reset and count towards the timed peak
+    synchronize(device)
     if device.type == 'cuda':
         torch.cuda.reset_peak_memory_stats(device)
     elif device.type == 'xpu':
         torch.xpu.reset_peak_memory_stats(device)
+    elif device.type == 'tpu':
+        if hasattr(torch, 'accelerator') and hasattr(torch.accelerator, 'reset_peak_memory_stats'):
+            torch.accelerator.reset_peak_memory_stats(device)
+
+def _tpu_stat(device, key):
+    """One TorchTPU memory_stats() entry, or None."""
+    try:
+        value = torch.accelerator.memory_stats(device).get(key)
+        return int(value) if isinstance(value, (int, float)) else None
+    except Exception:
+        return None
 
 def get_memory_stats(device: torch.device):
     synchronize(device)
@@ -62,16 +144,257 @@ def get_memory_stats(device: torch.device):
             'peak_reserved': torch.xpu.max_memory_reserved(device),
         }
 
+    elif device.type == 'tpu':
+        # TorchTPU's memory_allocated = live tensor bytes (active_bytes) + memory_reserved,
+        # and memory_reserved is the HBM preallocated temp of the loaded XLA
+        # programs, not a caching pool. 'allocated' / 'peak_allocated' are the
+        # tensor bytes (the counterpart of CUDA's memory_allocated); the raw
+        # counters are kept as 'raw_allocated' / 'raw_peak_allocated'.
+        if hasattr(torch, 'accelerator') and hasattr(torch.accelerator, 'memory_allocated'):
+            raw = torch.accelerator.memory_allocated(device)
+            reserved = torch.accelerator.memory_reserved(device)
+            raw_peak = torch.accelerator.max_memory_allocated(device)
+            active = _tpu_stat(device, 'active_bytes.all.current')
+            active_peak = _tpu_stat(device, 'active_bytes.all.peak')
+            return {
+                'allocated': active if active is not None else raw - reserved,
+                'reserved': reserved,
+                'peak_allocated': active_peak if active_peak is not None else raw_peak - reserved,
+                'peak_reserved': torch.accelerator.max_memory_reserved(device),
+                'raw_allocated': raw,
+                'raw_peak_allocated': raw_peak,
+            }
+
     return None
+
+def device_memory_capacity(device: torch.device):
+    """Total device memory in bytes, or None where it is not exposed."""
+    try:
+        if device.type == 'cuda':
+            return torch.cuda.get_device_properties(device).total_memory
+        if device.type == 'xpu':
+            return torch.xpu.get_device_properties(device).total_memory
+        if device.type == 'tpu':
+            if hasattr(torch.accelerator, 'get_memory_info'):
+                return int(torch.accelerator.get_memory_info(device)[1])
+            idx = device.index if device.index is not None else torch.accelerator.current_device_index()
+            return int(torch.tpu.get_device_properties(idx).hbm_bytes_per_device)
+    except Exception:
+        pass
+    return None
+
+def memory_notes(device: torch.device, mem_after, mem_before=None) -> str:
+    """Lines appended to the memory statistics: the device capacity and the
+    peak as a share of it, and on TPU the raw counters and their meaning."""
+    out = ""
+    # Share of the device: the raw peak where tensors and program temp differ (TPU)
+    peak_device = mem_after.get('raw_peak_allocated', mem_after.get('peak_allocated'))
+    capacity = device_memory_capacity(device)
+    if capacity:
+        out += f"Device memory capacity     : {format_memory(capacity)}"
+        if peak_device is not None:
+            out += f" (peak device use = {100.0 * peak_device / capacity:.1f}%)"
+        out += "\n"
+    if device.type == 'tpu' and 'raw_allocated' in mem_after:
+        if mem_before is not None and 'raw_allocated' in mem_before:
+            out += f"TPU raw memory_allocated before: {format_memory(mem_before['raw_allocated'])}\n"
+        out += f"TPU raw max_memory_allocated   : {format_memory(mem_after['raw_peak_allocated'])}\n"
+        out += ("Note (TPU)                 : allocated = live tensors (active_bytes = memory_allocated "
+                "- memory_reserved, comparable with CUDA); reserved = HBM temp of the loaded XLA "
+                "programs, not a caching pool; raw = tensors + program temp \n")
+    return out
+
+def memory_pass(device: torch.device, step, steps: int):
+    """live bytes before, and the working set of, `steps` calls of step(),
+    each followed by synchronize() so that no call runs ahead of the device 
+    (TorchTPU keeps ~1 f per queued step alive), after synchronize() + gc.collect().
+    The same on every backend: 'allocated' / 'peak_allocated' are live tensor 
+    bytes on CUDA, XPU and TPU alike. None where the device has no counters or steps <= 0."""
+    if steps <= 0:
+        return None
+    synchronize(device)
+    gc.collect()
+    reset_peak_memory(device)                       # synchronizes first
+    before = get_memory_stats(device)
+    if before is None:
+        return None
+    for _ in range(steps):
+        step()
+        synchronize(device)
+    after = get_memory_stats(device)
+    return {'steps': steps, 'baseline': before['allocated'],
+            'working_set': after['peak_allocated'] - before['allocated']}
+
+def memory_pass_lines(result, field_bytes: int, label: str = "") -> str:
+    """'Baseline' / 'Working set' lines of the memory statistics, in bytes and as
+    a multiple k of one field f (names chosen so the existing parsers' patterns
+    for 'Allocated before benchmark' / 'Peak allocated' do not match them)."""
+    if result is None:
+        return ""
+    def k(nbytes):
+        return f"{nbytes / field_bytes:.2f} f" if field_bytes else "n/a"
+    tag = f" ({label})" if label else ""
+    out = ""
+    if not label:
+        out += (f"Baseline (memory pass)     : {format_memory(result['baseline'])} "
+                f"({k(result['baseline'])}, f = {format_memory(field_bytes)})\n")
+    out += (f"Working set (memory pass){tag:<2}: {format_memory(result['working_set'])} "
+            f"({k(result['working_set'])}, {result['steps']} synchronized steps)\n")
+    return out
 
 def print_memory_summary(device: torch.device, filename: str) -> None:
     if device.type == 'cuda':
         summary = torch.cuda.memory_summary(abbreviated=False)
         with open(filename, 'w') as f:
             f.write(summary)
+    elif device.type == 'tpu':
+        # No memory_summary() on TorchTPU: dump the raw allocator statistics
+        # behind memory_allocated/reserved and the HBM figures, so their
+        # meaning can be checked
+        synchronize(device)
+        lines = ["TorchTPU memory statistics (torch.accelerator.memory_stats)\n"]
+        try:
+            for key, value in sorted(torch.accelerator.memory_stats(device).items()):
+                lines.append(f"{key}: {value}\n")
+        except Exception as exc:
+            lines.append(f"memory_stats() failed: {exc!r}\n")
+        lines.append("\nDerived\n")
+        for name in ('memory_allocated', 'memory_reserved',
+                     'max_memory_allocated', 'max_memory_reserved'):
+            try:
+                lines.append(f"{name}: {getattr(torch.accelerator, name)(device)}\n")
+            except Exception as exc:
+                lines.append(f"{name}: failed ({exc!r})\n")
+        try:
+            if hasattr(torch.accelerator, 'get_memory_info'):
+                free, total = torch.accelerator.get_memory_info(device)
+                lines.append(f"get_memory_info: free={free}, total={total}\n")
+        except Exception as exc:
+            lines.append(f"get_memory_info: failed ({exc!r})\n")
+        try:
+            idx = device.index if device.index is not None else torch.accelerator.current_device_index()
+            props = torch.tpu.get_device_properties(idx)
+            for attr in ('hbm_bytes_per_chip', 'hbm_bytes_per_device'):
+                lines.append(f"{attr}: {getattr(props, attr, 'n/a')}\n")
+        except Exception as exc:
+            lines.append(f"get_device_properties: failed ({exc!r})\n")
+        with open(filename, 'w') as f:
+            f.write("".join(lines))
 
 def format_memory(num_bytes: int) -> str:
+    if num_bytes is None:
+        return "n/a"
     return f"{num_bytes / (1024 ** 2):.2f} MiB"
+
+# Peak memory bandwidth in GB/s (1 GB = 1e9 B), keyed by a fragment of the
+# device label
+PEAK_BANDWIDTH_GBS = {
+    "H200": 4000.0,
+    "MI250X": 1600.0,
+    "Max 1550": 1638.4,
+    "TPU v5": 859.0,
+}
+
+def peak_bandwidth_gbs(device_label: str):
+    for key, peak in PEAK_BANDWIDTH_GBS.items():
+        if key in device_label:
+            return peak
+    return None
+
+def plausibility_report(name: str, bandwidth_gbs: float, device_label: str) -> str:
+    """One log line comparing a modelled bandwidth with the device peak. Above
+    the peak the timed region cannot have waited for the device (e.g. a missing
+    synchronize, or an operation the framework elided), so the result is
+    marked INVALID."""
+    peak = peak_bandwidth_gbs(device_label)
+    if peak is None:
+        return f"Plausibility ({name}): {bandwidth_gbs:.2f} GB/s, no peak known for this device\n"
+    ratio = bandwidth_gbs / peak
+    status = "OK" if ratio <= 1.0 else "INVALID (above the device peak)"
+    return (f"Plausibility ({name}): {bandwidth_gbs:.2f} GB/s = {100.0 * ratio:.1f}% "
+            f"of the {peak:.1f} GB/s peak -> {status}\n")
+
+def create_timing_events(device: torch.device):
+    """A (start, end) pair of device timing events, or None where the backend
+    has none (CPU, MPS) or creating them fails."""
+    if device.type not in ('cuda', 'xpu', 'tpu'):
+        return None
+    try:
+        return (torch.Event(device=device, enable_timing=True),
+                torch.Event(device=device, enable_timing=True))
+    except Exception:
+        return None
+
+def record_event(events, index: int) -> None:
+    if events is not None:
+        try:
+            events[index].record()
+        except Exception:
+            pass
+
+def event_seconds(events):
+    """Device time between the two recorded events in seconds, or None."""
+    if events is None:
+        return None
+    try:
+        events[1].synchronize()
+        return events[0].elapsed_time(events[1]) / 1e3
+    except Exception:
+        return None
+
+def timing_report(times, event_times, nbiter: int) -> str:
+    """Best/median wall time over the repeats, cross-checked with the device
+    events: a wall time shorter than the device time means the timed region
+    returned before the device finished."""
+    best = min(times)
+    median = statistics.median(times)
+    out = (f"Timing: best={best:.6f} s, median={median:.6f} s over {len(times)} repeats "
+           f"of {nbiter} steps ({1e3 * best / nbiter:.4f} ms/step)\n")
+    valid = [t for t in event_times if t is not None]
+    if valid:
+        device_median = statistics.median(valid)
+        out += (f"Device event time: median={device_median:.6f} s "
+                f"(wall/device = {median / device_median:.3f})\n")
+        if median < 0.9 * device_median:
+            out += "WARNING: wall time below device time, the timed region did not wait for the device\n"
+    else:
+        out += "Device event time: n/a\n"
+    return out
+
+def profiler_context(device: torch.device, log_dir: str):
+    """torch.profiler over CPU and the device; on TPU with TorchTPU's XProf
+    config. The trace goes to log_dir (TensorBoard / XProf format)."""
+    activities = [torch.profiler.ProfilerActivity.CPU]
+    kwargs = {}
+    if device.type == 'cuda':
+        activities.append(torch.profiler.ProfilerActivity.CUDA)
+    elif device.type == 'xpu':
+        activities.append(torch.profiler.ProfilerActivity.XPU)
+    elif device.type == 'tpu':
+        from torch.tpu.profiler import TpuProfilerConfig
+        activities.append(torch.profiler.ProfilerActivity.TPU)
+        kwargs['experimental_config'] = TpuProfilerConfig()
+    return torch.profiler.profile(
+        activities=activities,
+        on_trace_ready=torch.profiler.tensorboard_trace_handler(log_dir),
+        **kwargs,
+    )
+
+def correctness_report(f_initial: torch.Tensor, f_final: torch.Tensor) -> str:
+    """Gate against runs that did not execute: the final distribution must be
+    finite and differ from the (deterministic) initial one. The relative mass
+    change and the L2 norm are logged so platforms can be compared."""
+    finite = bool(torch.isfinite(f_final).all())
+    change = float((f_final - f_initial).abs().max())
+    mass0 = float(f_initial.sum())
+    mass1 = float(f_final.sum())
+    rel_mass = abs(mass1 - mass0) / abs(mass0)
+    l2 = float(torch.linalg.vector_norm(f_final))
+    status = "OK" if finite and change > 0.0 else "FAILED"
+    return (f"Correctness: {status} (finite={finite}, max|f-f0|={change:.3e}, "
+            f"relative mass change={rel_mass:.3e}, L2 norm of f={l2:.9e})\n")
+
+# --- 1. DATA STRUCTURES ---
 
 @dataclass
 class Grid:
@@ -422,7 +745,8 @@ def advect_x_static(f, W_x, blocks, stencil_offsets):
     bitwise identical) but emits one roll kernel per shift block — the
     block count grows as ``V_max*dt/(2*dx)`` and reaches ~82 at Nx=4096,
     which made solver 2 launch-bound on GPU (see the nsys profiles in
-    measurements/). `block_roll` is kept as the JAX-parity reference.
+    measurements/). That form is kept as `advect_x_block_roll`, solver 2's
+    TPU form and the JAX-parity reference.
 
     f: [Nx, Nv]. W_x: [6, Nv] weights and blocks from `precompute_x_drift`.
     stencil_offsets: [6] tensor or int tuple (must be concrete; see
@@ -445,6 +769,37 @@ def advect_x_static(f, W_x, blocks, stencil_offsets):
     for k, o in enumerate(offsets):
         idx = torch.remainder(rows - o, nx)
         out = out + torch.gather(f, 0, idx) * W_x[k].unsqueeze(0)
+    return out
+
+def advect_x_block_roll(f, W_x, blocks, stencil_offsets):
+    """
+    Periodic X drift as `block_roll` plus 6 static rolls — solver 2's TPU
+    form (see `solver2_uses_block_roll`), and the form of `advect_x_static`
+    in the JAX vlasov1D1V.py.
+
+    Same operator as `advect_x_static`,
+    ``out[i, j] = sum_k W_x[k, j] * f[(i - s_j - o_k) % Nx, j]``, but the
+    shifts are applied with static rolls instead of a gather index:
+    `block_roll` applies the per-column integer shift ``s_j`` (one
+    torch.roll per constant-shift block plus one torch.cat), then each tap
+    is a static torch.roll by ``o_k``. The taps are accumulated in the same
+    order as `advect_x_static`, so the result is bitwise identical.
+
+    On GPU this costs one kernel per shift block (~82 at Nx=4096, see
+    `advect_x_static`). On TPU it avoids the gather, which XLA:TPU runs
+    one element at a time, while Python-int rolls are static slices and
+    concatenates.
+
+    f: [Nx, Nv]. W_x: [6, Nv] weights and blocks from `precompute_x_drift`.
+    stencil_offsets: [6] tensor or int tuple (must be concrete; see
+    `static_stencil_offsets`).
+    Returns: [Nx, Nv] advected tensor.
+    """
+    offsets = static_stencil_offsets(stencil_offsets)
+    f2 = block_roll(f, blocks)
+    out = torch.zeros_like(f)
+    for k, o in enumerate(offsets):
+        out = out + torch.roll(f2, shifts=o, dims=0) * W_x[k].unsqueeze(0)
     return out
 
 def build_v_tap_weights(E, dt, dv, S, stencil_offsets):
@@ -571,6 +926,10 @@ def solve_poisson_real(f, inv_kx, inv_kx_sq, dv):
 
     return E, rho, phi
 
+# Whole-step compile: the step is one compiled region, so on TorchTPU the Poisson solve
+# and the glue run inside it instead of as eager single-op modules. The inner @torch.compile
+# kernels are traced through (inlined) when the step is compiled.
+@torch.compile
 def vlasov_step(
     f,
     dt,
@@ -621,6 +980,10 @@ def vlasov_step(
 
     return f, rho, phi
 
+# Whole-step compile: the step is one compiled region, so on TorchTPU the Poisson solve
+# and the glue run inside it instead of as eager single-op modules. The inner @torch.compile
+# kernels are traced through (inlined) when the step is compiled.
+@torch.compile
 def vlasov_step_matrix_diag(
     f,
     dt,
@@ -665,24 +1028,43 @@ def vlasov_step_matrix_diag(
 
     return f, rho, phi
 
-@torch.compile
-def vlasov_step_gather_free_impl(f, dt, W_x, blocks, stencil_offsets,
-                                 grid_inv_kx, grid_inv_kx_sq, grid_dv,
-                                 physics_mode, S):
+def solver2_uses_block_roll(device) -> bool:
     """
-    Compiled core of the solver-2 step. Compiles as a single graph with no
-    graph breaks: everything data-dependent was hoisted to the caller —
-    ``blocks`` is a Python list of int tuples, ``W_x`` is the precomputed
-    weight tensor, and ``stencil_offsets`` is a tuple of Python ints (never
-    a tensor, whose conversion would graph-break). All shifts inside are
-    compile-time constants, so the advections lower to constant-index
-    gathers and static narrows with no data-dependent memory access.
+    Backend selection of solver 2's X drift: `block_roll` + static rolls
+    on TPU (TorchTPU), the constant-index gather everywhere else. The two
+    forms are bitwise identical, so this is a lowering choice only.
 
-    Parameters mirror `vlasov_step_gather_free`, which precomputes the
-    static data and delegates here.
+    XLA:TPU executes a gather one element at a time (and torch_xla even
+    lowered the constant-index gather to a dense one-hot reduce), whereas
+    Python-int rolls lower to static slices and concatenates. On GPU,
+    Inductor fuses the 6 gathers of a drift into one kernel, while
+    `block_roll` emits one kernel per constant-shift block. The Poisson
+    solve is torch.fft on every backend: TorchTPU lowers FFTs natively,
+    so the DFT tables of the torch_xla version are no longer needed.
     """
+    return device.type == 'tpu'
+
+def _gather_free_step(f, dt, W_x, blocks, stencil_offsets,
+                      grid_inv_kx, grid_inv_kx_sq, grid_dv,
+                      physics_mode, S, use_block_roll):
+    """
+    Shared body of the two backend forms of the solver-2 step. It is not
+    compiled itself; each form's `@torch.compile` entry point below inlines
+    it into a single graph with no graph breaks. Everything data-dependent
+    was hoisted to the caller — ``blocks`` is a Python list of int tuples,
+    ``W_x`` is the precomputed weight tensor, and ``stencil_offsets`` is a
+    tuple of Python ints (never a tensor, whose conversion would
+    graph-break). All shifts inside are compile-time constants, so the
+    advections lower to constant-index gathers (or static rolls) and static
+    narrows with no data-dependent memory access.
+
+    ``use_block_roll`` selects the X drift (see `solver2_uses_block_roll`):
+    False -> `advect_x_static` (GPU), True -> `advect_x_block_roll` (TPU).
+    """
+    advect_x = advect_x_block_roll if use_block_roll else advect_x_static
+
     # Advect along X (dim 0) (dt/2).
-    f = advect_x_static(f, W_x, blocks, stencil_offsets)
+    f = advect_x(f, W_x, blocks, stencil_offsets)
 
     # Solve Poisson's equation to get E(x)
     if physics_mode:
@@ -696,9 +1078,41 @@ def vlasov_step_gather_free_impl(f, dt, W_x, blocks, stencil_offsets,
     f = advect_v_static(f, E, dt, grid_dv, S, stencil_offsets)
 
     # Advect along X (dim 0) (dt/2).
-    f = advect_x_static(f, W_x, blocks, stencil_offsets)
+    f = advect_x(f, W_x, blocks, stencil_offsets)
 
     return f, rho, phi
+
+# One compiled entry point per backend form: torch.compile keeps its cache
+# — and its recompile limit, 8 by default — per code object, so a single
+# compiled function shared by both forms would exhaust it across forms x
+# sizes in one process (e.g. the Colab notebooks) and silently fall back to
+# eager.
+
+@torch.compile
+def vlasov_step_gather_free_impl(f, dt, W_x, blocks, stencil_offsets,
+                                 grid_inv_kx, grid_inv_kx_sq, grid_dv,
+                                 physics_mode, S):
+    """
+    Compiled GPU form of the solver-2 step: `_gather_free_step` with the
+    constant-index-gather X drift. Parameters mirror
+    `vlasov_step_gather_free`, which precomputes the static data and
+    delegates here.
+    """
+    return _gather_free_step(f, dt, W_x, blocks, stencil_offsets,
+                             grid_inv_kx, grid_inv_kx_sq, grid_dv,
+                             physics_mode, S, use_block_roll=False)
+
+@torch.compile
+def vlasov_step_block_roll_impl(f, dt, W_x, blocks, stencil_offsets,
+                                grid_inv_kx, grid_inv_kx_sq, grid_dv,
+                                physics_mode, S):
+    """
+    Compiled TPU form of the solver-2 step: `_gather_free_step` with the
+    `block_roll` X drift (see `solver2_uses_block_roll`).
+    """
+    return _gather_free_step(f, dt, W_x, blocks, stencil_offsets,
+                             grid_inv_kx, grid_inv_kx_sq, grid_dv,
+                             physics_mode, S, use_block_roll=True)
 
 def vlasov_step_gather_free(
     f,
@@ -754,17 +1168,55 @@ def vlasov_step_gather_free(
         grid_inv_kx, grid_inv_kx_sq, grid_dv,
         physics_mode, S)
 
+def vlasov_step_portable(
+    f,
+    dt,
+    grid_v,
+    grid_inv_kx,
+    grid_inv_kx_sq,
+    x_indices,
+    v_indices,
+    x_batch_offsets,
+    v_batch_offsets,
+    stencil_offsets,
+    grid_dx,
+    grid_dv,
+    grid_V_max,
+    physics_mode,
+    S=1,
+):
+    """
+    Solver 2: the best form on each backend, selected by device. Only the X
+    drift differs, and its two forms are bitwise identical (see
+    `advect_x_block_roll`), so this is a lowering choice, not a numerical
+    one.
+
+      TPU (TorchTPU)     -> `block_roll` X drift + torch.fft.
+      CUDA / ROCm / XPU  -> constant-index gather + torch.fft.
+                            Inductor fuses the 6 gathers per drift into one
+                            kernel, while `block_roll` emits one kernel per
+                            constant-shift block (82 blocks -> 164 rolls per
+                            step at Nx=4096, ~2.9x slower on H200).
+
+    See `solver2_uses_block_roll`. Drop-in wrapper like
+    `vlasov_step_gather_free`: the host precompute is redone per call here
+    and hoisted into `Vlasov.__init__` for the timed loop.
+    """
+    blocks, W_x = precompute_x_drift(grid_v, dt / 2.0, grid_dx, f.dtype)
+    offsets = static_stencil_offsets(stencil_offsets)
+    impl = (vlasov_step_block_roll_impl if solver2_uses_block_roll(f.device)
+            else vlasov_step_gather_free_impl)
+    return impl(
+        f, dt, W_x, blocks, offsets,
+        grid_inv_kx, grid_inv_kx_sq, grid_dv,
+        physics_mode, S)
+
 class Vlasov:
     dt: float = 0.05
     diag_steps: int = 10
     out_dir: str = "data"
     physics_mode: bool = False
     epsilon: float = 0.001
-    device: torch.device = torch.device(
-        'cuda' if torch.cuda.is_available()
-        else 'xpu' if hasattr(torch, 'xpu') and torch.xpu.is_available()
-        else 'cpu'
-    )
     dtype: torch.dtype = torch.float32
 
     def __init__(
@@ -817,6 +1269,7 @@ class Vlasov:
                memory access: advect_x_static / advect_v_static)
         """
         self.output_log = ""
+        self.device = get_device()
         self.dtype = torch.float32 if dtype == "float32" else torch.float64
         self.grid = Grid.create(Nx, Nv, L, V_max, device=self.device, dtype=self.dtype)
         self.nbiter = nbiter
@@ -829,12 +1282,12 @@ class Vlasov:
         solver_fns = {
             0: vlasov_step,
             1: vlasov_step_matrix_diag,
-            2: vlasov_step_gather_free,
+            2: vlasov_step_portable,
         }
         solver_names = {
             0: "vlasov_step",
             1: "vlasov_step_matrix_diag",
-            2: "vlasov_step_gather_free",
+            2: "vlasov_step_portable",
         }
         self.solver = solver
         self.solver_type = solver_names[solver]
@@ -845,11 +1298,15 @@ class Vlasov:
             # out of the step loop: the drift displacement depends only on
             # the (constant) grid and dt, so blocks/weights are computed
             # once here and the per-step function reduces to the compiled
-            # `vlasov_step_gather_free_impl`, which traces as a single
-            # graph with no graph breaks.
+            # entry point of this backend's form (see
+            # `vlasov_step_portable`), which traces as a single graph with
+            # no graph breaks.
             g = self.grid
             blocks, W_x = precompute_x_drift(g.v, self.dt / 2.0, g.dx, self.dtype)
             offsets = static_stencil_offsets(g.stencil_offsets)
+            self.solver2_block_roll = solver2_uses_block_roll(self.device)
+            impl = (vlasov_step_block_roll_impl if self.solver2_block_roll
+                    else vlasov_step_gather_free_impl)
 
             def _step_gather_free(f, dt, grid_v, grid_inv_kx, grid_inv_kx_sq,
                                   x_indices, v_indices,
@@ -857,7 +1314,7 @@ class Vlasov:
                                   stencil_offsets,
                                   grid_dx, grid_dv, grid_V_max,
                                   physics_mode):
-                return vlasov_step_gather_free_impl(
+                return impl(
                     f, dt, W_x, blocks, offsets,
                     grid_inv_kx, grid_inv_kx_sq, grid_dv,
                     physics_mode, 1)
@@ -869,9 +1326,15 @@ class Vlasov:
 
         num_steps = self.nbiter // self.diag_steps
         message  = f"PyTorch version: {torch.__version__}\n"
+        message += backend_info(self.device)
+        message += f"Device: {get_device_label(self.device)}\n"
         message += f"Starting simulation on {self.device} with {self.grid.x.dtype} precision "
         message += "with Poisson solver" if self.physics_mode else "without Poisson solver"
         message += f" and solver type {self.solver_type}."
+        if solver == 2:
+            message += ("\nSolver 2 X drift: "
+                        + ("block_roll + static rolls (TPU form)" if self.solver2_block_roll
+                           else "constant-index gather (GPU form)"))
         self._append_log(message)
         self._append_log(f"Grid: {self.grid.Nx}x{self.grid.Nv}, Steps: {self.nbiter}, chunks: {num_steps}, diag_freq: {self.diag_steps}")
 
@@ -1063,6 +1526,176 @@ def export_vlasov_step_fx_graph(
         text.append("\n")
     output_path.write_text("".join(text))
     dynamo.reset()
+    
+def run_vlp1d1v(
+    nx: int,
+    nv: int,
+    lx: float,
+    vmax: float,
+    nbiter: int,
+    diag_steps: int,
+    dt: float,
+    out_dir: str,
+    physics_mode: bool,
+    epsilon: float,
+    solver_type: int,
+    dtype: str,
+    nrepeats: int = 1,
+    profile: bool = False,
+    log_dir: str = "profile",
+    warmup_steps=None,
+    memory_steps: int = 3,
+):
+    """
+    Main function to run the Vlasov-Poisson simulation.
+    Initializes the solver, runs the benchmark and writes the report.
+    """
+
+    # Initialize solver
+    solver = Vlasov(
+        Nx=nx, Nv=nv,
+        L=lx, V_max=vmax,
+        nbiter=nbiter,
+        diag_steps=diag_steps,
+        dt=dt,
+        out_dir=out_dir,
+        physics_mode=physics_mode, # Set False for validation, True for Physics
+        epsilon=epsilon,
+        dtype=dtype,
+        solver=solver_type,
+    )
+
+    # Torch dynamo analyses
+    dynamo_dir = pathlib.Path("dynamo_graphs")
+    dynamo_dir.mkdir(parents=True, exist_ok=True)
+    dynamo_export_path = dynamo_dir / f"{solver.solver_type}.txt"
+    fx_graph_export_path = dynamo_dir / f"{solver.solver_type}_fx_graph.txt"
+
+    # Create Initial State
+    initial_state = solver.initialize()
+    export_vlasov_step_dynamo_report(solver, initial_state, dynamo_export_path)
+    export_vlasov_step_fx_graph(solver, initial_state, fx_graph_export_path)
+
+    # Warm-up JIT compilation: only compiles the step.
+    # The first two calls can compile different programs (layout of the
+    # initial state), so 2 steps suffice; the default (None) keeps the
+    # previous behaviour, a full nbiter-step run.
+    warmup = nbiter if warmup_steps is None else max(1, min(int(warmup_steps), nbiter))
+    solver._append_log("Warming up JIT compilation...")
+    solver._append_log(f"Warm-up steps: {warmup}")
+    solver.nbiter = warmup
+    # The warm-up output is not kept: a reference to it would stay live through
+    # the timed runs and the memory pass and count one dead field in
+    # 'Allocated before', 'Peak allocated' and the pass baseline.
+    solver.run(initial_state)
+    solver.nbiter = nbiter
+    solver._append_log("JIT compilation done. Starting timed run...")
+
+    initial_state = solver.initialize()
+
+    # Reset peak memory statistics so the compilation phase is excluded
+    reset_peak_memory(solver.device)
+
+    # Memory before benchmark
+    mem_before = get_memory_stats(solver.device)
+
+    # Timed runs. Each repeat starts from a fresh initial state built outside
+    # the timed region and is bracketed by synchronize(), so the wall clock
+    # covers the device work, not only its asynchronous dispatch. Device
+    # timing events around the same region cross-check the wall clock.
+    times, event_times = [], []
+    state_final = None
+    for repeat in range(nrepeats):
+        if repeat > 0:
+            # Drop the previous repeat's output and initial state first, so no
+            # dead field from an earlier repeat is live during a later one
+            state_final = initial_state = None
+            initial_state = solver.initialize()
+        synchronize(solver.device)
+        events = create_timing_events(solver.device)
+        record_event(events, 0)
+        start = time.perf_counter()
+        state_final = solver.run(initial_state)
+        synchronize(solver.device)
+        times.append(time.perf_counter() - start)
+        record_event(events, 1)
+        event_times.append(event_seconds(events))
+    elapsed = min(times)
+
+    # Memory after benchmark
+    mem_after = get_memory_stats(solver.device)
+
+    # Correctness gate: the initial condition is deterministic, so a fresh
+    # initialize() gives the f the last timed run started from. Evaluated here,
+    # before the memory pass, so that the timed output can be released first.
+    f_initial = solver.initialize().variables.fn
+    correctness_line = correctness_report(f_initial, state_final.variables.fn)
+    del f_initial, state_final
+
+    # M-a memory pass (after mem_after: it resets the peak). It continues from
+    # the timed runs' initial state, and the timed output is released above, so
+    # the same tensors are live as at 'before' (baseline == Allocated before);
+    # diag_steps is raised so that its one-step runs write no diagnostics.
+    pass_state = [initial_state]
+    def _memory_step():
+        pass_state[0] = solver.run(pass_state[0])
+    saved_diag = solver.diag_steps
+    solver.nbiter, solver.diag_steps = 1, 2
+    mem_pass = memory_pass(solver.device, _memory_step, memory_steps)
+    solver.nbiter, solver.diag_steps = nbiter, saved_diag
+    del pass_state
+    fn = initial_state.variables.fn
+    field_bytes = fn.numel() * fn.element_size()
+
+    solver._append_log(f'Elapsed time: {elapsed:.6f} [s]')
+    solver._append_log(timing_report(times, event_times, nbiter).rstrip("\n"))
+
+    # Modelled bandwidth (7 accesses per point and step, Eq. (bandwidth_vlasov)
+    # of the paper) against the device peak
+    elem_size = torch.tensor([], dtype=solver.dtype).element_size()
+    bandwidth = nbiter * nx * nv * 7 * elem_size / elapsed / 1e9
+    solver._append_log(plausibility_report(
+        "modelled", bandwidth, get_device_label(solver.device)).rstrip("\n"))
+
+    solver._append_log(correctness_line.rstrip("\n"))
+
+    if mem_before is not None:
+        message = "\nMemory statistics\n"
+        message += (
+            f"Allocated before benchmark : "
+            f"{format_memory(mem_before['allocated'])}\n"
+        )
+        message += (
+            f"Reserved before benchmark  : "
+            f"{format_memory(mem_before['reserved'])}\n"
+        )
+        message += (
+            f"Peak allocated             : "
+            f"{format_memory(mem_after['peak_allocated'])}\n"
+        )
+        message += (
+            f"Peak reserved              : "
+            f"{format_memory(mem_after['peak_reserved'])}\n"
+        )
+        message += memory_pass_lines(mem_pass, field_bytes)
+        message += memory_notes(solver.device, mem_after, mem_before)
+        solver._append_log(message)
+
+    # Allocator summary of the measured run, before the profiled run below
+    print_memory_summary(solver.device, pathlib.Path.cwd() / f"vlp1d_1v_{dtype}_memory.txt")
+
+    if profile:
+        # One extra, untimed run under the profiler (device trace per step)
+        profile_state = solver.initialize()
+        synchronize(solver.device)
+        with profiler_context(solver.device, log_dir):
+            solver.run(profile_state)
+            synchronize(solver.device)
+        solver._append_log(f"Profiler trace written to {log_dir}")
+
+
+    output_path = pathlib.Path.cwd() / f"vlp1d_1v_{dtype}.txt"
+    output_path.write_text(solver.output_log)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(add_help=True)
@@ -1091,77 +1724,34 @@ if __name__ == "__main__":
     parser.add_argument('-solver', nargs='?', type=int, default=0, choices=[0, 1, 2],
                         help="Solver type: 0=vlasov_step (gather), 1=vlasov_step_matrix_diag (gather-free), "
                              "2=vlasov_step_gather_free (static shifts)")
+    parser.add_argument('-warmup_steps', nargs='?', type=int, default=None,
+                        help="Steps of the untimed warm-up run (default: nbiter)")
+    parser.add_argument('-nrepeats', nargs='?', type=int, default=1,
+                        help="Number of timed repeats (best and median are reported)")
+    parser.add_argument('-profile', action='store_true', default=False,
+                        help="Write a profiler trace of one extra, untimed run")
+    parser.add_argument('-memory_steps', nargs='?', type=int, default=3,
+                        help="Synchronized steps of the memory pass (0: no pass)")
+    parser.add_argument('-log_dir', nargs='?', type=str, default='profile',
+                        help="Directory for the profiler trace")
     args = parser.parse_args()
 
-    # Initialize solver
-    solver = Vlasov(
-        Nx=args.nx, Nv=args.nv,
-        L=args.lx, V_max=args.vmax,
+    run_vlp1d1v(
+        nx=args.nx,
+        nv=args.nv,
+        lx=args.lx,
+        vmax=args.vmax,
         nbiter=args.nbiter,
         diag_steps=args.diag_steps,
         dt=args.dt,
         out_dir=args.out_dir,
-        physics_mode=args.physics_mode, # Set False for validation, True for Physics
+        physics_mode=args.physics_mode,
         epsilon=args.epsilon,
+        solver_type=args.solver,
         dtype=args.dtype,
-        solver=args.solver,
+        nrepeats=args.nrepeats,
+        warmup_steps=args.warmup_steps,
+        memory_steps=args.memory_steps,
+        profile=args.profile,
+        log_dir=args.log_dir,
     )
-
-    # Torch dynamo analyses
-    dynamo_dir = pathlib.Path("dynamo_graphs")
-    dynamo_dir.mkdir(parents=True, exist_ok=True)
-    dynamo_export_path = dynamo_dir / f"{solver.solver_type}.txt"
-    fx_graph_export_path = dynamo_dir / f"{solver.solver_type}_fx_graph.txt"
-
-    # Create Initial State
-    initial_state = solver.initialize()
-    export_vlasov_step_dynamo_report(solver, initial_state, dynamo_export_path)
-    export_vlasov_step_fx_graph(solver, initial_state, fx_graph_export_path)
-
-    # Warm-up JIT compilation
-    solver._append_log("Warming up JIT compilation...")
-    _ = solver.run(initial_state)
-    solver._append_log("JIT compilation done. Starting timed run...")
-
-    initial_state = solver.initialize()
-
-    # Reset peak memory statistics so the compilation phase is excluded
-    reset_peak_memory(solver.device)
-
-    # Memory before benchmark
-    mem_before = get_memory_stats(solver.device)
-
-    # Run
-    start = time.time()
-    state_final = solver.run(initial_state)
-    elapsed = time.time() - start
-
-    # Memory after benchmark
-    mem_after = get_memory_stats(solver.device)
-
-    solver._append_log(f'Elapsed time: {elapsed:.4f} [s]')
-
-    if mem_before is not None:
-        message = "\nMemory statistics\n"
-        message += (
-            f"Allocated before benchmark : "
-            f"{format_memory(mem_before['allocated'])}\n"
-        )
-        message += (
-            f"Reserved before benchmark  : "
-            f"{format_memory(mem_before['reserved'])}\n"
-        )
-        message += (
-            f"Peak allocated             : "
-            f"{format_memory(mem_after['peak_allocated'])}\n"
-        )
-        message += (
-            f"Peak reserved              : "
-            f"{format_memory(mem_after['peak_reserved'])}\n"
-        )
-        solver._append_log(message)
-
-    print_memory_summary(solver.device, pathlib.Path.cwd() / f"vlp1d_1v_{args.dtype}_memory.txt")
-
-    output_path = pathlib.Path.cwd() / f"vlp1d_1v_{args.dtype}.txt"
-    output_path.write_text(solver.output_log)

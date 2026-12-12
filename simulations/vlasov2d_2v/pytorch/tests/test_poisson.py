@@ -73,3 +73,5 @@ def test_solve_poisson_properties(grid_instance, mode_number):
     Ey_analytical = (epsilon * ky0 / (kx0**2 + ky0**2)) * torch.cos(kx0 * x_mesh) * torch.sin(ky0 * y_mesh)
 
     assert torch.allclose(Ey, Ey_analytical, atol=1e-5)
+
+
